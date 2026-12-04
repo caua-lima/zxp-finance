@@ -51,7 +51,7 @@ export default function DashboardPage() {
       </div>
 
       {/* sinal do dia — pequeno, sempre no topo */}
-      <p className="rounded-2xl border border-brand/20 bg-surface px-4 py-3 text-sm italic leading-relaxed text-brand">
+      <p className="border-l-2 border-brand/60 px-3 py-1 text-sm italic leading-relaxed text-text-muted">
         “{fraseDoDia(hojeISO())}”
       </p>
 
@@ -66,27 +66,30 @@ export default function DashboardPage() {
       ) : (
         <>
           {onboardingPendente && <Onboarding passos={passos} compacto />}
-          {/* saldo — o número do dia a dia, com atalho pra tela onde ele mora */}
-          <Link
-            href="/saldo"
-            className="block rounded-2xl border border-brand/25 bg-surface-elevated p-4 transition-colors active:bg-surface-2"
-          >
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium uppercase tracking-[0.1em] text-text-faint">
+          {/* herói — o número do dia a dia, com atalho pra tela onde ele mora */}
+          <Link href="/saldo" className="card-heroi block p-6 transition-transform duration-200 hover:-translate-y-px md:p-7">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
                 Saldo na conta agora
               </p>
-              <span className="text-xs text-brand">Saldo e qualidade de vida →</span>
+              <span className="text-xs font-semibold text-brand">Ver saldo →</span>
             </div>
             <p
-              className={`mt-1 text-3xl font-bold tracking-tight ${
+              className={`num mt-3 text-[2.75rem] font-bold leading-none tracking-tight md:text-5xl ${
                 dash.saldoDisponivel === null
                   ? "text-text-faint"
                   : dash.saldoDisponivel < 0
                   ? "text-negative"
-                  : "text-brand"
+                  : "texto-sunset"
               }`}
             >
               {dash.saldoDisponivel === null ? "—" : formatarMoeda(dash.saldoDisponivel)}
+            </p>
+            <p className="mt-3 text-xs text-text-muted">
+              Fim do mês previsto:{" "}
+              <span className={`num font-semibold ${numeroPrevisto >= 0 ? "text-positive" : "text-negative"}`}>
+                {formatarMoeda(numeroPrevisto)}
+              </span>
             </p>
           </Link>
 
@@ -151,9 +154,9 @@ export default function DashboardPage() {
 
 function Numero({ titulo, valor, cor }: { titulo: string; valor: number; cor: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface px-3 py-3">
-      <p className="text-xs text-text-faint">{titulo}</p>
-      <p className={`mt-0.5 text-base font-bold leading-tight ${cor}`}>{formatarMoeda(valor)}</p>
+    <div className="rounded-2xl border border-line bg-surface px-3 py-3.5">
+      <p className="text-xs leading-tight text-text-muted">{titulo}</p>
+      <p className={`num mt-1.5 text-sm font-bold leading-tight sm:text-base ${cor}`}>{formatarMoeda(valor)}</p>
     </div>
   );
 }
@@ -187,14 +190,14 @@ function QuantoPagar({
   const progresso = compromissos.total > 0 ? (compromissos.pago / compromissos.total) * 100 : 0;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex items-baseline justify-between">
         <h2 className="text-sm font-semibold">Contas do mês</h2>
-        <span className="text-lg font-bold text-gold">{formatarMoeda(compromissos.total)}</span>
+        <span className="num text-lg font-bold text-gold">{formatarMoeda(compromissos.total)}</span>
       </div>
 
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
-        <div className="h-full rounded-full bg-positive" style={{ width: `${progresso}%` }} />
+        <div className="h-full rounded-full bg-positive shadow-[0_0_12px_rgba(0,240,255,0.6)]" style={{ width: `${progresso}%` }} />
       </div>
       <p className="mt-1 text-xs text-text-faint">
         {formatarMoeda(compromissos.pago)} pago · falta {formatarMoeda(compromissos.falta)}
@@ -220,7 +223,7 @@ function QuantoPagar({
                   {l.falta <= 0 ? "✓ tudo pago" : `falta ${formatarMoeda(l.falta)}`}
                 </p>
               </div>
-              <span className="shrink-0 text-sm font-medium">{formatarMoeda(l.total)}</span>
+              <span className="num shrink-0 text-sm font-medium">{formatarMoeda(l.total)}</span>
             </Link>
           </li>
         ))}
@@ -240,7 +243,7 @@ function Entradas({ mes, entradas }: { mes: string; entradas: FinancialEntry[] }
   if (entradas.length === 0) return null;
   const mesCurto = formatarMes(mes).split(" ")[0].toLowerCase();
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="rounded-2xl border border-line bg-surface p-5">
       <h2 className="text-sm font-semibold">Entradas de {mesCurto}</h2>
       <ul className="mt-2 divide-y divide-line-soft">
         {entradas.map((e) => {
@@ -254,7 +257,7 @@ function Entradas({ mes, entradas }: { mes: string; entradas: FinancialEntry[] }
                 </p>
               </div>
               <span
-                className={`shrink-0 text-sm font-medium ${
+                className={`num shrink-0 text-sm font-medium ${
                   recebido ? "text-text-faint" : "text-positive"
                 }`}
               >
@@ -325,7 +328,7 @@ function Onboarding({
             <span
               aria-hidden="true"
               className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                i.feito ? "bg-positive text-on-brand" : "border border-line text-text-muted"
+                i.feito ? "bg-positive text-bg" : "border border-line text-text-muted"
               }`}
             >
               {i.feito ? "✓" : n + 1}

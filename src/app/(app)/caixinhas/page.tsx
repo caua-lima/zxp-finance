@@ -529,7 +529,7 @@ function ItemCaixinha({
                   `Caixinha excluída. ${formatarMoeda(caixinha.saldo)} voltou pro saldo.`
                 );
               }}
-              className="min-h-[44px] rounded-xl bg-brand px-3 text-sm font-semibold text-on-brand hover:bg-brand-dark"
+              className="min-h-[44px] rounded-xl botao-sunset px-3 text-sm font-semibold "
             >
               Sim: devolver {formatarMoeda(caixinha.saldo)} ao saldo e excluir
             </button>

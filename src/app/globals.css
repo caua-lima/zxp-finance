@@ -1,78 +1,78 @@
 @import "tailwindcss";
 
 /*
- * Identidade ZXP Finance.
+ * Identidade ZXP Finance — "Tropical Sunset Neon".
  *
- * DNA compartilhado com os outros apps ZXP Solutions: fundo onyx (nunca
- * preto puro), texto marfim (nunca branco puro), Sora nos títulos e Inter
- * no corpo, e o "Z" de traço. O que diferencia este app da família é a cor
- * de assinatura — esmeralda.
+ * Crepúsculo profundo no fundo, cards de vidro escuro translúcido e a
+ * energia no degradê rosa → coral → dourado. Ciano elétrico fica com o
+ * que é positivo (dinheiro entrando, deu certo, foco do teclado), pra
+ * "isso é o app" (rosa) e "isso é bom" (ciano) nunca virarem a mesma cor.
  *
- * Antes o app usava o dourado do ZXP Market, o que fazia os dois apps
- * financeiros da família parecerem o mesmo produto. Esmeralda resolve isso
- * e ainda casa com o assunto: saldo, sobra e crescimento.
+ * Tipografia: Oswald nos títulos (caixa alta, condensada), Plus Jakarta
+ * Sans na interface e JetBrains Mono em valores, datas e métricas.
  */
 :root {
-  --background: #10100e;
-  --foreground: #f6f3e8;
+  --background: #0b0314;
+  --foreground: #fff8fc;
 
-  /* Rampa onyx — neutra e levemente quente, igual nos 4 apps da família.
-     Antes ela puxava pro verde-oliva pra combinar com o dourado; com o
-     acento verde isso deixaria a tela inteira esverdeada. */
-  --color-bg: #10100e;
-  --color-sidebar: #151412;
-  --color-surface: #1a1916;
-  --color-surface-2: #242320;
-  --color-surface-elevated: #1f1e1b;
-  --color-line: #2f2d29;
-  --color-line-soft: #221f1d;
+  /* Crepúsculo. Superfície e superfície-2 são translúcidas (vidro escuro)
+     pra deixar a luz do fundo atravessar; as *-soft continuam opacas
+     porque vários lugares empilham opacidade em cima delas
+     (bg-positive-soft/40) e com base translúcida o tom sumiria. */
+  --color-bg: #0b0314;
+  --color-sidebar: rgba(18, 6, 34, 0.82);
+  --color-surface: rgba(24, 10, 42, 0.72);
+  --color-surface-2: rgba(44, 22, 72, 0.6);
+  --color-surface-elevated: rgba(34, 13, 58, 0.82);
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-soft: rgba(255, 255, 255, 0.05);
+  --color-line-glow: rgba(255, 41, 133, 0.45);
 
-  /* Os *-soft são opacos, já compostos sobre o onyx, e não rgba: sete
-     lugares do app empilham modificador de opacidade em cima deles
-     (bg-positive-soft/40). Com base translúcida o fundo sumiria. */
+  /* Rosa neon: a energia do app (botão primário, aba ativa, links). */
+  --color-brand: #ff2985;
+  --color-brand-dark: #ff7b39;
+  --color-brand-soft: #3a0d2c;
+  --color-on-brand: #fff8fc;
 
-  /* Cor de assinatura do ZXP Finance */
-  --color-brand: #2ecc71;
-  --color-brand-dark: #219653;
-  --color-brand-soft: #142c1d;
+  /* Despesa / dinheiro saindo: coral. */
+  --color-gold: #ff7b39;
+  --color-gold-soft: #3a1a14;
 
-  /* Texto que vai POR CIMA do esmeralda (botão primário, aba ativa).
-     Centralizado aqui porque estava hardcoded como #10100E/#0E0F0C em
-     11 lugares — se a assinatura mudar de novo, muda só neste ponto. */
-  --color-on-brand: #10100e;
+  /* Avisos e metas: amarelo-sol. */
+  --color-sun: #ffd166;
+  --color-sun-soft: #3a2c14;
 
-  /* Despesa / dinheiro saindo. Âmbar continua sendo a leitura mais direta
-     pra isso, mas puxado pro laranja: perto demais do dourado do Market
-     traria de volta a confusão que a troca de cor veio resolver. */
-  --color-gold: #e8933d;
-  --color-gold-soft: #2e2215;
+  /* Sucesso e indicadores positivos: ciano elétrico. */
+  --color-positive: #00f0ff;
+  --color-positive-soft: #08283a;
 
-  /* Sucesso do sistema ("salvou", "recebido", dia no controle).
-     Deliberadamente mais claro e menos saturado que o esmeralda da marca:
-     verde-marca e verde-confirmação lado a lado precisam ser distinguíveis,
-     senão "isso é o app" e "essa ação deu certo" viram a mesma informação. */
-  --color-positive: #6ee7b7;
-  --color-positive-soft: #1c2c24;
+  /* Estouro e erro: vermelho quente, mais escuro e alaranjado que o rosa
+     da marca pra não serem confundidos. */
+  --color-negative: #ff5a4e;
+  --color-negative-soft: #3a1018;
 
-  /* Estouro de orçamento e erro. Vermelho-tijolo, bem longe do esmeralda. */
-  --color-negative: #e2574c;
-  --color-negative-soft: #2d1a17;
+  --color-info: #9db4ff;
 
-  --color-info: #78a7ff;
+  --color-text: #fff8fc;
+  --color-text-muted: #b8a5c9;
+  /* ~5:1 sobre o crepúsculo: acima do mínimo AA de 4,5:1 (auditoria U03). */
+  --color-text-faint: #9a88ad;
 
-  --color-text: #f6f3e8;
-  --color-text-muted: rgba(246, 243, 232, 0.65);
-  /* 0.56 e não 0.42 (auditoria U03): em 0.42 o texto esmaecido dava ~3,8:1
-     no onyx, abaixo do mínimo AA de 4,5:1. Em 0.56 fica ~5:1 no fundo e
-     nas superfícies. */
-  --color-text-faint: rgba(246, 243, 232, 0.56);
+  --gradiente-sunset: linear-gradient(135deg, #ff2985 0%, #ff7b39 55%, #ffd166 100%);
+  --gradiente-botao: linear-gradient(135deg, #ff2985 0%, #ff7b39 100%);
+  --sombra-neon: 0 8px 28px -6px rgba(255, 41, 133, 0.45);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-heading: var(--font-sora);
+  --font-sans: var(--font-jakarta);
+  --font-heading: var(--font-oswald);
+  --font-mono: var(--font-jetbrains);
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --radius-3xl: 1.375rem;
 
   --color-bg: var(--color-bg);
   --color-sidebar: var(--color-sidebar);
@@ -81,6 +81,7 @@
   --color-surface-elevated: var(--color-surface-elevated);
   --color-line: var(--color-line);
   --color-line-soft: var(--color-line-soft);
+  --color-line-glow: var(--color-line-glow);
 
   --color-brand: var(--color-brand);
   --color-brand-dark: var(--color-brand-dark);
@@ -89,6 +90,8 @@
 
   --color-gold: var(--color-gold);
   --color-gold-soft: var(--color-gold-soft);
+  --color-sun: var(--color-sun);
+  --color-sun-soft: var(--color-sun-soft);
 
   --color-positive: var(--color-positive);
   --color-positive-soft: var(--color-positive-soft);
@@ -102,18 +105,115 @@
 }
 
 body {
-  background: var(--color-bg);
+  background-color: #0b0314;
   color: var(--color-text);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
   background-image:
-    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(46, 204, 113, 0.05), transparent),
-    radial-gradient(ellipse 700px 400px at 100% 0%, rgba(46, 204, 113, 0.035), transparent);
+    radial-gradient(ellipse 900px 600px at 0% 0%, rgba(255, 41, 133, 0.16), transparent 70%),
+    radial-gradient(ellipse 800px 560px at 100% 100%, rgba(0, 240, 255, 0.1), transparent 70%),
+    radial-gradient(ellipse 700px 420px at 100% 10%, rgba(255, 123, 57, 0.07), transparent 70%),
+    linear-gradient(180deg, #0b0314 0%, #120622 100%);
   background-attachment: fixed;
   font-variant-numeric: tabular-nums;
 }
 
+/* Linhas de horizonte bem sutis na base da tela (4%), sem disputar com os dados. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 38vh;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.04;
+  background-image:
+    repeating-linear-gradient(0deg, #ff2985 0 1px, transparent 1px 26px),
+    linear-gradient(90deg, transparent 49.9%, #ff2985 50%, transparent 50.1%);
+  mask-image: linear-gradient(180deg, transparent, #000 70%);
+}
+
 h1, h2, h3 {
   font-family: var(--font-heading), var(--font-sans), sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+
+/* Títulos pequenos (dentro de card) ganham um respiro: Oswald condensado
+   em caixa alta e corpo pequeno fica apertado demais com tracking negativo. */
+h2, h3 {
+  letter-spacing: 0.02em;
+}
+
+/* Valores, métricas e datas: monoespaçada com alinhamento tabular. */
+.num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Texto preenchido com o degradê do pôr do sol — só no título/KPI herói. */
+.texto-sunset {
+  background: var(--gradiente-sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Card herói: vidro escuro com borda luminosa no topo e brilho rosa. */
+.card-heroi {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.375rem;
+  border: 1px solid var(--color-line-glow);
+  background:
+    radial-gradient(ellipse 70% 90% at 0% 0%, rgba(255, 41, 133, 0.18), transparent 70%),
+    radial-gradient(ellipse 60% 80% at 100% 100%, rgba(255, 209, 102, 0.08), transparent 70%),
+    var(--color-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 24px 60px -30px rgba(255, 41, 133, 0.55);
+}
+
+.card-heroi::before,
+.vidro::before {
+  content: "";
+  position: absolute;
+  inset: 0 18px auto 18px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 41, 133, 0.7), rgba(255, 209, 102, 0.6), transparent);
+  pointer-events: none;
+}
+
+/* Vidro escuro pra painéis fixos (menu, diálogos). */
+.vidro {
+  position: relative;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Botão primário: degradê rosa → coral, sombra neon e leve elevação. */
+.botao-sunset {
+  background: var(--gradiente-botao);
+  color: #fff;
+  box-shadow: var(--sombra-neon);
+  transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
+}
+
+.botao-sunset:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 12px 34px -6px rgba(255, 41, 133, 0.6);
+}
+
+.botao-sunset:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Cards comuns: borda rosa discreta no hover de quem é clicável. */
+a.rounded-2xl.border-line:hover,
+button.rounded-2xl.border-line:hover {
+  border-color: var(--color-line-glow);
 }
 
 ::selection {
@@ -123,7 +223,7 @@ h1, h2, h3 {
 
 select {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a09d92' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b8a5c9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.65rem center;
   background-size: 1rem;
@@ -138,7 +238,7 @@ select {
  * independente do componente individual ter pensado nisso ou não.
  */
 :focus-visible {
-  outline: 2px solid var(--color-brand);
+  outline: 2px solid var(--color-positive);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -153,14 +253,14 @@ select {
 .campo {
   width: 100%;
   min-height: 46px;
-  border-radius: 0.75rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-surface-2);
+  border-radius: 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(9, 3, 18, 0.8);
   padding: 0.625rem 0.75rem;
   font-size: 16px;
   color: var(--color-text);
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
 }
 
 @media (min-width: 768px) {
@@ -171,7 +271,8 @@ select {
 }
 
 .campo:focus {
-  border-color: var(--color-brand);
+  border-color: #00f0ff;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15);
 }
 
 .campo::placeholder {
@@ -189,7 +290,8 @@ textarea.campo {
   display: block;
   margin-bottom: 0.3rem;
   font-size: 0.6875rem;
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   color: var(--color-text-muted);
 }
 

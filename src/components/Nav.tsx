@@ -178,7 +178,7 @@ export function Nav() {
   return (
     <>
       {/* Sidebar — desktop */}
-      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-[248px] md:shrink-0 md:flex-col md:border-r md:border-line md:bg-sidebar md:px-3 md:py-5">
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-[248px] md:shrink-0 md:flex-col md:border-r md:border-line md:bg-sidebar md:backdrop-blur-xl md:px-3 md:py-5">
         <div className="px-2 mb-6">
           <Logo />
         </div>
@@ -249,9 +249,9 @@ export function Nav() {
             role="dialog"
             aria-modal="true"
             aria-label="Mais seções"
-            className="relative max-h-[80vh] overflow-y-auto rounded-t-3xl border-t border-line bg-sidebar pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl"
+            className="relative max-h-[80vh] overflow-y-auto rounded-t-3xl border-t border-line-glow bg-[#120622]/95 backdrop-blur-xl pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl"
           >
-            <div className="sticky top-0 flex items-center justify-between border-b border-line-soft bg-sidebar px-5 pb-3 pt-4">
+            <div className="sticky top-0 flex items-center justify-between border-b border-line-soft bg-[#120622]/95 px-5 pb-3 pt-4">
               <span className="text-sm font-semibold">Todas as seções</span>
               <button
                 ref={botaoFechar}
@@ -283,7 +283,7 @@ export function Nav() {
                         >
                           <span
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                              ativo ? "bg-brand text-on-brand" : "bg-surface text-text-muted"
+                              ativo ? "botao-sunset" : "bg-surface text-text-muted"
                             }`}
                           >
                             <Icon width={19} height={19} />

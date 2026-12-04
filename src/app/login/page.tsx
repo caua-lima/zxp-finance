@@ -149,7 +149,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={enviando || !email.trim() || !senha}
-            className="min-h-[46px] w-full rounded-xl bg-brand text-sm font-semibold text-on-brand transition-colors hover:bg-brand-dark disabled:opacity-50"
+            className="min-h-[46px] w-full rounded-xl botao-sunset text-sm font-semibold disabled:opacity-50"
           >
             {enviando ? "Entrando..." : "Entrar"}
           </button>

@@ -11,18 +11,25 @@ export function Logo({ size = "sm" }: { size?: "sm" | "lg" }) {
         viewBox="0 0 200 200"
         className="shrink-0"
       >
+        <defs>
+          <linearGradient id="logo-sunset" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#FF2985" />
+            <stop offset="0.55" stopColor="#FF7B39" />
+            <stop offset="1" stopColor="#FFD166" />
+          </linearGradient>
+        </defs>
         <polyline
           points="30,47 170,47 30,153 170,153"
           fill="none"
           strokeWidth={34}
           strokeLinejoin="miter"
           strokeLinecap="butt"
-          stroke="var(--color-brand)"
+          stroke="url(#logo-sunset)"
         />
       </svg>
       <div className="leading-none">
         <p
-          className={`font-heading font-extrabold tracking-tight text-brand ${word}`}
+          className={`font-heading font-bold tracking-tight texto-sunset ${word}`}
         >
           ZXP
         </p>

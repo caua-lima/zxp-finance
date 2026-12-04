@@ -151,7 +151,7 @@ export function BancoConectado() {
           type="button"
           onClick={abrirConexao}
           disabled={conectando}
-          className="mt-2 min-h-[40px] rounded-xl bg-brand px-4 text-sm font-semibold text-on-brand hover:bg-brand-dark disabled:opacity-50"
+          className="mt-2 min-h-[40px] rounded-xl botao-sunset px-4 text-sm font-semibold disabled:opacity-50"
         >
           {conectando ? "Abrindo..." : "Conectar banco"}
         </button>

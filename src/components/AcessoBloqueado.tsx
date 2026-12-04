@@ -60,7 +60,7 @@ export function AcessoBloqueado({ motivo }: { motivo: MotivoBloqueio }) {
         <button
           type="button"
           onClick={logout}
-          className="min-h-[44px] w-full rounded-xl bg-brand text-sm font-semibold text-on-brand"
+          className="min-h-[44px] w-full rounded-xl botao-sunset text-sm font-semibold"
         >
           Sair
         </button>

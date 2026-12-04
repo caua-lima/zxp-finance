@@ -238,7 +238,7 @@ export default function ChecklistPage() {
 
             <div className="h-2 w-full rounded-full bg-surface-2 overflow-hidden">
               <div
-                className="h-full rounded-full bg-brand transition-all duration-300"
+                className="h-full rounded-full bg-[image:var(--gradiente-sunset)] transition-all duration-300"
                 style={{ width: `${progresso}%` }}
               />
             </div>

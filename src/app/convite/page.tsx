@@ -142,7 +142,7 @@ export default function ConvitePage() {
                 type="button"
                 onClick={aceitarLogado}
                 disabled={enviando}
-                className="min-h-[46px] w-full rounded-xl bg-brand text-sm font-semibold text-on-brand disabled:opacity-50"
+                className="min-h-[46px] w-full rounded-xl botao-sunset text-sm font-semibold disabled:opacity-50"
               >
                 {enviando ? "Aceitando..." : "Aceitar convite"}
               </button>
@@ -196,7 +196,7 @@ export default function ConvitePage() {
               <button
                 type="submit"
                 disabled={enviando || !email.trim() || (modo === "nova" ? senha.length < 8 : !senha)}
-                className="min-h-[46px] w-full rounded-xl bg-brand text-sm font-semibold text-on-brand disabled:opacity-50"
+                className="min-h-[46px] w-full rounded-xl botao-sunset text-sm font-semibold disabled:opacity-50"
               >
                 {enviando ? "Um instante..." : modo === "nova" ? "Criar conta e entrar" : "Entrar"}
               </button>

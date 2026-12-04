@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
         style={{
           width: "100%",
           height: "100%",
-          background: "#10100E",
+          background: "#0B0314",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
         >
           <path
             d="M30,47 L170,47 L30,153 L170,153"
-            stroke="#2ECC71"
+            stroke="#FF2985"
             strokeWidth={34}
             strokeLinejoin="miter"
             strokeLinecap="butt"

@@ -92,7 +92,7 @@ export function ConfirmModal({
           className={`min-h-[44px] flex-1 rounded-xl px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
             perigo
               ? "bg-negative text-white hover:bg-negative/85"
-              : "bg-brand text-on-brand hover:bg-brand-dark"
+              : "botao-sunset "
           }`}
         >
           {enviando ? "Salvando..." : textoConfirmar}

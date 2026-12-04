@@ -289,7 +289,7 @@ export default function PerfilPage() {
 
         <button
           type="submit"
-          className="min-h-[44px] w-full rounded-xl bg-brand px-4 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-dark"
+          className="min-h-[44px] w-full rounded-xl botao-sunset px-4 text-sm font-semibold "
         >
           Salvar perfil
         </button>

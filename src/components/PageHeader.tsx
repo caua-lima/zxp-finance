@@ -16,11 +16,11 @@ export function PageHeader({
   acao?: ReactNode;
 }) {
   return (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight md:text-lg">{titulo}</h1>
+        <h1 className="text-[1.75rem] leading-none md:text-3xl">{titulo}</h1>
         {descricao && (
-          <p className="mt-0.5 text-xs text-text-faint">{descricao}</p>
+          <p className="num mt-1.5 text-xs font-medium uppercase tracking-[0.12em] text-text-muted">{descricao}</p>
         )}
       </div>
       {acao && <div className="shrink-0">{acao}</div>}

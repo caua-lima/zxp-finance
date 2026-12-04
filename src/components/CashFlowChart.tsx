@@ -73,7 +73,7 @@ export function CashFlowChart({
               key={r}
               onClick={() => setRange(r)}
               className={`min-h-[40px] rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                range === r ? "bg-brand text-on-brand" : "text-text-muted hover:text-text"
+                range === r ? "border border-positive/60 bg-positive/10 text-positive" : "text-text-muted hover:text-text"
               }`}
             >
               {r === "7" ? "7 dias" : "Mês"}

@@ -91,7 +91,7 @@ export function Dialogo({
         aria-modal="true"
         aria-labelledby={idTitulo}
         aria-describedby={descricao ? idDescricao : undefined}
-        className="relative w-full max-w-sm rounded-2xl border border-line bg-surface-elevated p-5 shadow-2xl"
+        className="vidro relative w-full max-w-sm rounded-3xl border border-line-glow bg-[#140728]/90 p-6 shadow-2xl"
       >
         <h2 id={idTitulo} className="text-base font-semibold text-text">
           {titulo}
