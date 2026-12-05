@@ -31,7 +31,7 @@ export function MonthSelector({
       >
         ←
       </button>
-      <span className="truncate text-sm font-semibold capitalize">
+      <span className="truncate text-sm font-semibold first-letter:uppercase" aria-live="polite">
         {formatarMes(mes)}
       </span>
       <button

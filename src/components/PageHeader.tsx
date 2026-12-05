@@ -20,7 +20,7 @@ export function PageHeader({
       <div className="min-w-0">
         <h1 className="text-[1.75rem] leading-none md:text-3xl">{titulo}</h1>
         {descricao && (
-          <p className="num mt-1.5 text-xs font-medium uppercase tracking-[0.12em] text-text-muted">{descricao}</p>
+          <p className="mt-1.5 text-sm text-text-muted first-letter:uppercase">{descricao}</p>
         )}
       </div>
       {acao && <div className="shrink-0">{acao}</div>}

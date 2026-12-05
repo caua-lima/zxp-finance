@@ -533,8 +533,8 @@ function ItemGanho({
   const meta = [
     ganho.categoriaReceita,
     ganho.tipo === "recorrente" ? "todo mês" : null,
-    ganho.semImposto ? "sem imposto" : `imposto ${pct(taxa)}%`,
-    doBanco ? "veio do banco" : null,
+    ganho.semImposto ? "sem imposto" : `imposto ${pct(taxa)}% de ${formatarMoeda(ganho.valor)}`,
+    doBanco ? "🏦 banco" : null,
   ].filter(Boolean);
 
   return (
@@ -552,17 +552,14 @@ function ItemGanho({
           <span className="block truncate text-sm font-medium">{ganho.descricao}</span>
           <span className="block truncate text-xs text-text-faint">
             {meta.join(" · ")}
-            {doBanco && ganho.nomeBanco && ganho.nomeBanco !== ganho.descricao ? ` · 🏦 ${ganho.nomeBanco}` : ""}
+            {doBanco && ganho.nomeBanco && ganho.nomeBanco !== ganho.descricao ? ` · ${ganho.nomeBanco}` : ""}
           </span>
         </span>
         <span className="shrink-0 text-right">
           <span className={`num block text-sm font-bold ${recebido ? "text-positive" : "text-info"}`}>
             {formatarMoeda(valorLiquido)}
           </span>
-          <span className="block text-[11px] text-text-faint">
-            {recebido ? "✓ recebido" : "◌ a receber"}
-            {taxa > 0 && <span className="num"> · bruto {formatarMoeda(ganho.valor)}</span>}
-          </span>
+          <span className="block text-[11px] text-text-faint">{recebido ? "✓ recebido" : "◌ a receber"}</span>
         </span>
       </button>
 
@@ -749,7 +746,7 @@ function Manutencao({ itens, onRemover }: { itens: Ganho[]; onRemover: (id: stri
   return (
     <>
       <Recolhivel
-        titulo={<span className="text-text-muted">🛠 Manutenção: {itens.length} registro{itens.length === 1 ? "" : "s"} incompleto{itens.length === 1 ? "" : "s"}</span>}
+        titulo={<span className="text-text-muted"><span aria-hidden="true">🛠 </span>Manutenção: {itens.length} registro{itens.length === 1 ? "" : "s"} incompleto{itens.length === 1 ? "" : "s"}</span>}
         className="border-dashed bg-transparent"
       >
         <p className="text-xs leading-relaxed text-text-muted">

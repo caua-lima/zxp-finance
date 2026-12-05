@@ -73,7 +73,7 @@ export default function DashboardPage() {
             href="/saldo"
             className="card-heroi block p-6 transition-transform duration-200 hover:-translate-y-px md:p-8"
           >
-            <CenaViceCity className="absolute inset-x-0 bottom-0 h-28 w-full opacity-40 md:h-36" />
+            <CenaViceCity className="absolute bottom-0 right-0 h-28 w-full opacity-40 md:h-40 md:w-[440px]" />
             <div className="relative">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">Na conta agora</p>
@@ -125,7 +125,7 @@ export default function DashboardPage() {
             Previsto = {previsao.formula}. Só vira dinheiro quando entra ou sai de verdade.
           </p>
 
-          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start [&>*]:min-w-0">
             <QuantoPagar mes={mes} compromissos={dash.compromissos} />
             <Entradas mes={mes} entradas={entradasDoMes} />
           </div>
@@ -163,7 +163,7 @@ export default function DashboardPage() {
             <UpcomingList itens={dash.proximosVencimentos} hojeISO={hojeISO()} />
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start [&>*]:min-w-0">
             <CashFlowChart pontos={dash.fluxoDiario} entries={dash.entries} />
             <CategoryDonut grupos={dash.distribuicaoGastos} />
           </div>

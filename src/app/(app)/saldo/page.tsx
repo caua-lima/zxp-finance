@@ -382,40 +382,39 @@ export default function SaldoPage() {
       ) : (
         <div className="card-heroi mb-3 p-5 md:p-6">
           {/* saldo na conta */}
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
-                Na conta agora · confirmado
-              </p>
-              <p
-                className={`num mt-2 text-[2.5rem] font-bold leading-none tracking-tight md:text-5xl ${
-                  saldoAtual !== null && saldoAtual < 0 ? "text-negative" : "texto-sunset"
-                }`}
-              >
-                {formatarMoeda(saldoAtual ?? 0)}
-              </p>
-              <p className="mt-2 text-xs text-text-muted">
-                Referência de{" "}
-                <span className="num">
-                  {new Date(saldo.atualizadoEm).toLocaleString("pt-BR", {
-                    day: "2-digit",
-                    month: "2-digit",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
-                , com o que entrou e saiu depois.
-              </p>
-              {rendimentoEstimado > 0 && (
-                <p className="mt-1 text-xs text-text-faint">
-                  📈 Estimativa (não soma ao saldo): rende ~<span className="num">{formatarMoeda(rendimentoEstimado)}</span>/mês
-                </p>
-              )}
-            </div>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+              Na conta agora · confirmado
+            </p>
             <Botao onClick={() => setAtualizandoSaldo(true)} variante="secundario" tamanho="pequeno">
               Reajustar
             </Botao>
           </div>
+          <p
+            className={`num mt-2 text-[2.25rem] font-bold leading-none tracking-tight sm:text-5xl ${
+              saldoAtual !== null && saldoAtual < 0 ? "text-negative" : "texto-sunset"
+            }`}
+          >
+            {formatarMoeda(saldoAtual ?? 0)}
+          </p>
+          <p className="mt-2 text-xs text-text-muted">
+            Referência de{" "}
+            <span className="num">
+              {new Date(saldo.atualizadoEm).toLocaleString("pt-BR", {
+                day: "2-digit",
+                month: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </span>
+            , com o que entrou e saiu depois.
+          </p>
+          {rendimentoEstimado > 0 && (
+            <p className="mt-1 text-xs text-text-faint">
+              <span aria-hidden="true">📈 </span>Estimativa (não soma ao saldo): rende ~
+              <span className="num">{formatarMoeda(rendimentoEstimado)}</span>/mês
+            </p>
+          )}
 
           {saldoAtual !== null && (
             <ComoChegamos
@@ -948,7 +947,7 @@ function ItemGasto({
           </span>
           <span className="block truncate text-xs text-text-faint">
             {gasto.origem === "banco"
-              ? `🏦 extrato${gasto.nomeBanco && gasto.nomeBanco !== gasto.descricao ? ` · ${gasto.nomeBanco}` : ""}`
+              ? `🏦\u00a0extrato${gasto.nomeBanco && gasto.nomeBanco !== gasto.descricao ? ` · ${gasto.nomeBanco}` : ""}`
               : "✍ registrado por você"}
           </span>
         </span>

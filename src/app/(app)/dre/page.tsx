@@ -319,11 +319,13 @@ export default function DrePage() {
               Resultado do mês
             </p>
             <p
-              className={`num mt-2 text-[2.5rem] font-bold leading-none tracking-tight md:text-5xl ${
+              className={`num mt-2 whitespace-nowrap text-[2.25rem] font-bold leading-none tracking-tight md:text-5xl ${
                 resultadoOperacionalLiquido >= 0 ? "text-positive" : "text-negative"
               }`}
             >
-              {resultadoOperacionalLiquido >= 0 ? "▲ " : "▼ "}
+              <span aria-hidden="true" className="mr-2 align-middle font-sans text-lg">
+                {resultadoOperacionalLiquido >= 0 ? "▲" : "▼"}
+              </span>
               {formatarMoeda(resultadoOperacionalLiquido)}
             </p>
             {variacao(resultadoOperacionalLiquido, resultadoOperacionalLiquidoAnterior) && (

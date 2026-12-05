@@ -88,7 +88,7 @@ export default function CaixinhasPage() {
 
       {/* o que você abre essa tela pra ver: quanto já juntou e quanto rendeu */}
       <section className="card-heroi mb-4 p-5 md:p-6" aria-labelledby="caixinhas-total">
-        <CenaViceCity className="absolute inset-x-0 bottom-0 h-24 w-full opacity-30" />
+        <CenaViceCity className="absolute bottom-0 right-0 h-24 w-full opacity-30 md:h-36 md:w-[400px]" />
         <div className="relative">
         <p id="caixinhas-total" className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
           Total guardado · dinheiro de verdade
