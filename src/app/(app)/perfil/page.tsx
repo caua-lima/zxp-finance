@@ -15,6 +15,7 @@ import { ErroBanner } from "@/components/ErroBanner";
 import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
 import { ConfiguracoesConta } from "@/components/ConfiguracoesConta";
+import { AcessoConta } from "@/components/AcessoConta";
 
 const ESCOLARIDADES: { valor: NivelEscolaridade; label: string }[] = [
   { valor: "sem_instrucao", label: "Sem instrução formal" },
@@ -294,6 +295,10 @@ export default function PerfilPage() {
           Salvar perfil
         </button>
       </form>
+
+      <div className="mt-6">
+        <AcessoConta />
+      </div>
 
       <div className="mt-6">
         <ConfiguracoesConta />
