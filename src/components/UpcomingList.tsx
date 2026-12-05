@@ -30,7 +30,7 @@ export function UpcomingList({
 }) {
   if (itens.length === 0) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-5 text-center">
+      <div className="cartao text-center">
         <p className="text-sm text-text-faint">Nenhum vencimento pendente nos próximos 30 dias.</p>
       </div>
     );

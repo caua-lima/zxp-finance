@@ -120,8 +120,8 @@ export function AcessoConta() {
   );
 
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5" aria-labelledby="acesso-titulo">
-      <h2 id="acesso-titulo" className="text-sm">
+    <section className="cartao" aria-labelledby="acesso-titulo">
+      <h2 id="acesso-titulo" className="sobretitulo">
         E-mail e senha
       </h2>
 

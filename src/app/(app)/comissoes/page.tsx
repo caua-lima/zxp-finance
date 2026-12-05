@@ -205,7 +205,7 @@ export default function ComissoesPage() {
       {/* lançar o dia — a ação principal da tela vem primeiro */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-line bg-surface p-4 mb-3 space-y-3"
+        className="cartao mb-3 space-y-3"
       >
         <div>
           <label className="rotulo">Dia</label>
@@ -259,9 +259,9 @@ export default function ComissoesPage() {
       </form>
 
       {/* valores por tipo — configuração, fica depois do uso diário */}
-      <div className="rounded-2xl border border-line bg-surface p-4 mb-3">
+      <div className="cartao mb-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-medium text-text-muted">Valor por tipo</h2>
+          <h2 className="sobretitulo">Valor por tipo</h2>
           <button
             onClick={() => setEditandoValores((v) => !v)}
             className="rounded-lg px-2 py-1 text-xs font-medium text-brand active:bg-surface-2"

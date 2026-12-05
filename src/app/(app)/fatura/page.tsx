@@ -94,7 +94,7 @@ export default function FaturaPage() {
       <MonthSelector mes={mes} onChange={setMes} />
       <ErroBanner mensagem={erro || cartoesConfig.erro || monthClose.erro || pagamentos.erro} />
       {monthClose.fechado && (
-        <div className="mb-4 rounded-xl border border-line-soft bg-surface-2/50 px-4 py-3 text-xs text-text-faint">
+        <div className="aviso mb-4 text-xs">
           🔒 Mês fechado — lançar fatura fica bloqueado. Reabra na aba DRE pra corrigir algo.
         </div>
       )}

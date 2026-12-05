@@ -112,7 +112,7 @@ export default function AcessoPage() {
 
       <form
         onSubmit={handleCriar}
-        className="rounded-2xl border border-line bg-surface p-4 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-2"
+        className="cartao mb-6 grid grid-cols-1 sm:grid-cols-3 gap-2"
       >
         <input
           type="email"

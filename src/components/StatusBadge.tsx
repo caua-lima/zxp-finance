@@ -1,3 +1,5 @@
+import { Selo, TomSelo } from "./Selo";
+
 export type StatusBadgeValor =
   | "paid"
   | "received"
@@ -7,14 +9,14 @@ export type StatusBadgeValor =
   | "cancelled"
   | "archived";
 
-const CONFIG: Record<StatusBadgeValor, { label: string; simbolo: string; cor: string; bg: string }> = {
-  paid: { label: "Pago", simbolo: "✓", cor: "text-positive", bg: "bg-positive-soft" },
-  received: { label: "Recebido", simbolo: "✓", cor: "text-positive", bg: "bg-positive-soft" },
-  pending: { label: "Pendente", simbolo: "○", cor: "text-gold", bg: "bg-gold-soft" },
-  planned: { label: "Previsto", simbolo: "◌", cor: "text-info", bg: "bg-info/10" },
-  overdue: { label: "Atrasado", simbolo: "!", cor: "text-negative", bg: "bg-negative-soft" },
-  cancelled: { label: "Cancelado", simbolo: "✕", cor: "text-text-faint", bg: "bg-surface-2" },
-  archived: { label: "Arquivado", simbolo: "▢", cor: "text-text-faint", bg: "bg-surface-2" },
+const CONFIG: Record<StatusBadgeValor, { label: string; simbolo: string; tom: TomSelo }> = {
+  paid: { label: "Pago", simbolo: "✓", tom: "ok" },
+  received: { label: "Recebido", simbolo: "✓", tom: "ok" },
+  pending: { label: "Pendente", simbolo: "○", tom: "alerta" },
+  planned: { label: "Previsto", simbolo: "◌", tom: "previsto" },
+  overdue: { label: "Atrasado", simbolo: "!", tom: "erro" },
+  cancelled: { label: "Cancelado", simbolo: "✕", tom: "neutro" },
+  archived: { label: "Arquivado", simbolo: "▢", tom: "neutro" },
 };
 
 /**
@@ -24,11 +26,8 @@ const CONFIG: Record<StatusBadgeValor, { label: string; simbolo: string; cor: st
 export function StatusBadge({ status }: { status: StatusBadgeValor }) {
   const c = CONFIG[status];
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${c.cor} ${c.bg}`}
-    >
-      <span aria-hidden="true">{c.simbolo}</span>
+    <Selo tom={c.tom} simbolo={c.simbolo}>
       {c.label}
-    </span>
+    </Selo>
   );
 }

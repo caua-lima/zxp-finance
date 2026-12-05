@@ -148,14 +148,14 @@ export default function DashboardPage() {
 
           {dash.alertas.length > 0 && (
             <div>
-              <h2 className="mb-2 px-1 text-base">⚠ Precisa de atenção</h2>
+              <h2 className="mb-2 px-1 titulo-secao">⚠ Precisa de atenção</h2>
               <FinanceActionCenter alertas={dash.alertas} />
             </div>
           )}
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-base">Próximos vencimentos</h2>
+              <h2 className="titulo-secao">Próximos vencimentos</h2>
               <Link href="/checklist" className="inline-flex min-h-[44px] items-center px-2 -mx-2 text-xs text-brand hover:text-brand-dark">
                 Marcar pagas
               </Link>
@@ -202,9 +202,9 @@ function QuantoPagar({
   const progresso = compromissos.total > 0 ? (compromissos.pago / compromissos.total) * 100 : 0;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
+    <div className="cartao">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-base">Contas do mês</h2>
+        <h2 className="titulo-secao">Contas do mês</h2>
         <span className="num text-lg font-bold text-gold">{formatarMoeda(compromissos.total)}</span>
       </div>
 
@@ -255,8 +255,8 @@ function Entradas({ mes, entradas }: { mes: string; entradas: FinancialEntry[] }
   if (entradas.length === 0) return null;
   const mesCurto = formatarMes(mes).split(" ")[0].toLowerCase();
   return (
-    <div className="rounded-2xl border border-line bg-surface p-5">
-      <h2 className="text-base">Entradas de {mesCurto}</h2>
+    <div className="cartao">
+      <h2 className="titulo-secao">Entradas de {mesCurto}</h2>
       <ul className="mt-2 divide-y divide-line-soft">
         {entradas.map((e) => {
           const recebido = isEntryPaid(e);
@@ -324,7 +324,7 @@ function Onboarding({
       className={`rounded-2xl border border-brand/25 bg-surface-elevated ${compacto ? "p-4" : "p-5"}`}
       aria-labelledby="onboarding-titulo"
     >
-      <h2 id="onboarding-titulo" className="text-base font-semibold">
+      <h2 id="onboarding-titulo" className="titulo-secao">
         {compacto ? "Termine de configurar" : "Vamos começar"}
       </h2>
       {!compacto && (

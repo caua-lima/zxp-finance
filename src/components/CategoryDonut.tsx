@@ -3,13 +3,16 @@
 import { formatarMoeda } from "@/lib/types";
 import { GrupoPorCategoria } from "@/lib/finance/entries";
 
+// Paleta de categorias: tons do pôr do sol alternando quente e frio, pra
+// fatias vizinhas nunca se confundirem. O vermelho fica de fora — no app
+// ele quer dizer erro/atraso, não "uma categoria".
 const CORES = [
   "var(--color-brand)",
-  "var(--color-info)",
   "var(--color-positive)",
+  "var(--color-sun)",
+  "#b07cff",
   "var(--color-gold)",
-  "var(--color-negative)",
-  "#9b8cf2",
+  "var(--color-info)",
 ];
 const COR_OUTROS = "var(--color-text-faint)";
 
@@ -18,7 +21,7 @@ export function CategoryDonut({ grupos }: { grupos: GrupoPorCategoria[] }) {
 
   if (total === 0) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-5 text-center">
+      <div className="cartao text-center">
         <p className="text-sm text-text-faint">Sem despesas registradas ainda neste mês.</p>
       </div>
     );
@@ -37,8 +40,8 @@ export function CategoryDonut({ grupos }: { grupos: GrupoPorCategoria[] }) {
   let acumulado = 0;
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
-      <h2 className="text-sm font-medium text-text-muted mb-4">Para onde seu dinheiro flui</h2>
+    <div className="cartao">
+      <h2 className="sobretitulo mb-4">Para onde seu dinheiro flui</h2>
       {/* No celular o donut fica em cima e a legenda embaixo, em largura
           total: lado a lado sobravam ~200px pra linhas do tipo
           "Alimentação  R$ 1.234,56 · 45%", que quebravam ou truncavam. */}

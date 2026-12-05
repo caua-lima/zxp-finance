@@ -28,11 +28,7 @@ export function FormaPagamento({
       onClick={() =>
         onChange({ pagoCom, cartao: pagoCom === "credito" ? valor.cartao || cartoes[0] || "" : "" })
       }
-      className={`min-h-[40px] rounded-xl border text-xs font-medium transition-colors ${
-        valor.pagoCom === pagoCom
-          ? "border-brand bg-brand-soft text-brand"
-          : "border-line text-text-faint active:bg-surface-2"
-      }`}
+      className="segmentado-opcao"
     >
       {rotulo}
     </button>
@@ -43,7 +39,7 @@ export function FormaPagamento({
       <p id={`${id}-rotulo`} className="rotulo">
         Como pagou
       </p>
-      <div role="radiogroup" aria-labelledby={`${id}-rotulo`} className="grid grid-cols-2 gap-1.5">
+      <div role="radiogroup" aria-labelledby={`${id}-rotulo`} className="segmentado">
         {opcao("conta", "Saiu da conta")}
         {opcao("credito", "Cartão de crédito")}
       </div>

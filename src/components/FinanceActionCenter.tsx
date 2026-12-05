@@ -91,7 +91,7 @@ export function FinanceActionCenter({ alertas }: { alertas: FinanceAlert[] }) {
 
   if (visiveis.length === 0) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-5 text-center">
+      <div className="cartao text-center">
         <p className="text-sm text-text-muted">
           Nada pedindo sua atenção agora. 🎯
         </p>

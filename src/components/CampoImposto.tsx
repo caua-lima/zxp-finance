@@ -28,11 +28,6 @@ export function CampoImposto({
   const modo = valor.semImposto ? "sem" : valor.taxaImposto !== null ? "outro" : "padrao";
   const [texto, setTexto] = useState(valor.taxaImposto !== null ? pct(valor.taxaImposto) : "");
 
-  const chip = (ativo: boolean) =>
-    `min-h-[40px] flex-1 rounded-xl border px-2 text-xs font-semibold transition-colors ${
-      ativo ? "border-brand bg-brand/10 text-brand" : "border-white/12 bg-white/5 text-text-muted hover:text-text"
-    }`;
-
   function aoDigitar(t: string) {
     setTexto(t);
     const n = Number(t.replace(",", "."));
@@ -44,15 +39,15 @@ export function CampoImposto({
   return (
     <fieldset>
       <legend className="rotulo">Imposto sobre esse recebimento</legend>
-      <div className="flex gap-1.5" role="radiogroup">
+      <div className="segmentado" role="radiogroup" aria-label="Imposto sobre esse recebimento">
         <button
           type="button"
           role="radio"
           aria-checked={modo === "padrao"}
           onClick={() => onChange({ semImposto: false, taxaImposto: null })}
-          className={chip(modo === "padrao")}
+          className="segmentado-opcao"
         >
-          Padrão ({pct(padrao)}%)
+          Padrão <span className="num text-text-faint">{pct(padrao)}%</span>
         </button>
         <button
           type="button"
@@ -63,7 +58,7 @@ export function CampoImposto({
             if (!texto) setTexto("4");
             onChange({ semImposto: false, taxaImposto: Number.isFinite(n) ? Math.round(n * 10) / 1000 : 0.04 });
           }}
-          className={chip(modo === "outro")}
+          className="segmentado-opcao"
         >
           Outra taxa
         </button>
@@ -72,7 +67,7 @@ export function CampoImposto({
           role="radio"
           aria-checked={modo === "sem"}
           onClick={() => onChange({ semImposto: true, taxaImposto: null })}
-          className={chip(modo === "sem")}
+          className="segmentado-opcao"
         >
           Sem imposto
         </button>
@@ -91,7 +86,7 @@ export function CampoImposto({
         </div>
       )}
       {modo === "sem" && (
-        <p className="mt-1.5 text-xs text-text-faint">Já chega líquido (ex.: bico, trabalho por fora).</p>
+        <p className="texto-meta mt-1.5">Já chega líquido (ex.: bico, trabalho por fora).</p>
       )}
     </fieldset>
   );

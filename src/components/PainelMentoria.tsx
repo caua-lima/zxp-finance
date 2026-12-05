@@ -134,7 +134,7 @@ export function PainelMentoria({
 
   return (
     <section aria-labelledby="mentoria-titulo" className="mb-6 rounded-2xl border border-line bg-surface p-4">
-      <h2 id="mentoria-titulo" className="text-sm font-semibold">
+      <h2 id="mentoria-titulo" className="titulo-secao">
         Mentoria
       </h2>
       <p className="mt-0.5 text-xs text-text-muted">

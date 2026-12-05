@@ -255,7 +255,7 @@ export default function DrePage() {
       <ErroBanner mensagem={erro || monthClose.erro} />
 
       {monthClose.fechado && (
-        <div className="mb-4 rounded-xl border border-line-soft bg-surface-2/50 px-4 py-3 text-xs text-text-faint">
+        <div className="aviso mb-4 text-xs">
           Este mês está fechado
           {monthClose.fechamento?.versao ? ` (versão ${monthClose.fechamento.versao})` : ""}. Marcar
           pago/recebido no checklist e lançar fatura ficam bloqueados até reabrir.
@@ -345,8 +345,8 @@ export default function DrePage() {
           </section>
 
           {/* RESUMO — logo abaixo do resultado: de onde ele vem */}
-          <div className="rounded-2xl border border-line bg-surface p-4">
-            <h2 className="mb-3 text-base">
+          <div className="cartao">
+            <h2 className="mb-3 titulo-secao">
               De onde vem esse resultado
             </h2>
             <div className="space-y-2 text-sm">
@@ -392,9 +392,9 @@ export default function DrePage() {
           </div>
 
           {/* INVESTIDO EM QUALIDADE DE VIDA — o que você registra todo dia */}
-          <div className="rounded-2xl border border-line bg-surface p-4">
+          <div className="cartao">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-sm font-medium text-text-muted">Investido em qualidade de vida</h2>
+              <h2 className="sobretitulo">Investido em qualidade de vida</h2>
               <Link href="/saldo" className="text-xs text-brand">
                 Ver lançamentos
               </Link>
@@ -420,7 +420,7 @@ export default function DrePage() {
                     ` · ${formatarMoeda(gastosDiarios.noCredito)} no cartão de crédito (entra na fatura)`}
                 </p>
 
-                <h3 className="mt-4 mb-2 text-xs font-medium text-text-muted">Por área da vida</h3>
+                <h3 className="sobretitulo mt-4 mb-2">Por área da vida</h3>
                 <div className="space-y-2">
                   {gastosDiarios.porCategoria.map((c) => (
                     <div key={c.categoria} className="flex items-center gap-3">
@@ -440,7 +440,7 @@ export default function DrePage() {
                   ))}
                 </div>
 
-                <h3 className="mt-4 mb-2 text-xs font-medium text-text-muted">Por dia</h3>
+                <h3 className="sobretitulo mt-4 mb-2">Por dia</h3>
                 <ul className="divide-y divide-line-soft text-sm">
                   {gastosDiarios.porDia.map((d) => (
                     <li key={d.dia} className="flex justify-between py-1.5">
@@ -460,8 +460,8 @@ export default function DrePage() {
           </div>
 
           {despesasPorCategoria.length > 0 && (
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <h2 className="text-sm font-medium text-text-muted mb-3">
+            <div className="cartao">
+              <h2 className="sobretitulo mb-3">
                 Despesas por categoria
               </h2>
               <div className="space-y-2">
@@ -494,7 +494,7 @@ export default function DrePage() {
 
           {categoriasEmCrescimento.length > 0 && (
             <div className="rounded-2xl border border-gold/30 bg-gold-soft p-4">
-              <h2 className="text-sm font-medium text-text mb-1">
+              <h2 className="sobretitulo mb-1">
                 Categorias que mais cresceram
               </h2>
               <p className="text-xs text-text-faint mb-3">
@@ -519,7 +519,7 @@ export default function DrePage() {
 
           {categoriasQueCairam.length > 0 && (
             <div className="rounded-2xl border border-positive/25 bg-positive-soft/40 p-4">
-              <h2 className="text-sm font-medium text-text mb-1">
+              <h2 className="sobretitulo mb-1">
                 Onde você gastou menos
               </h2>
               <p className="text-xs text-text-faint mb-3">
@@ -542,8 +542,8 @@ export default function DrePage() {
           )}
 
           {comparacaoBenchmark.some((c) => c.gastoUsuario > 0) && (
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <h2 className="text-sm font-medium text-text-muted mb-1">
+            <div className="cartao">
+              <h2 className="sobretitulo mb-1">
                 Comparado à média nacional (IBGE)
               </h2>
               <p className="text-xs text-text-faint mb-3">
@@ -841,7 +841,7 @@ function CardComparativo({
 }) {
   const delta = valorAnterior !== 0 ? ((valor - valorAnterior) / valorAnterior) * 100 : null;
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4" title={tooltip}>
+    <div className="cartao" title={tooltip}>
       <p className="text-xs text-text-faint">{titulo}</p>
       <p className="num text-lg font-semibold text-gold mt-1">{formatarMoeda(valor)}</p>
       <p className="text-xs text-text-faint mt-1">
@@ -891,7 +891,7 @@ function SubGrupo({
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <h3 className="text-xs font-medium text-text-muted uppercase tracking-wide">
+        <h3 className="sobretitulo">
           {titulo}
         </h3>
         {subtotal !== undefined && (

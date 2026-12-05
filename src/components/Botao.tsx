@@ -2,7 +2,7 @@
 
 import { ReactNode } from "react";
 
-type Variante = "primario" | "secundario" | "fantasma";
+type Variante = "primario" | "secundario" | "fantasma" | "perigo";
 type Tamanho = "normal" | "pequeno";
 
 /**
@@ -10,6 +10,9 @@ type Tamanho = "normal" | "pequeno";
  * de 32px é difícil de acertar. `normal` tem 44px (mínimo confortável pra
  * dedo) e `pequeno` tem 36px, pra ações secundárias dentro de um card que
  * já está denso.
+ *
+ * Variantes: primario (uma ação principal por bloco), secundario (ações de
+ * apoio), fantasma (discreta, sem contorno) e perigo (apagar/desfazer).
  */
 export function Botao({
   children,
@@ -33,8 +36,11 @@ export function Botao({
   const porVariante: Record<Variante, string> = {
     primario: "botao-sunset font-bold",
     secundario:
-      "border border-white/12 bg-white/5 text-text-muted font-semibold hover:border-brand/60 hover:text-text active:border-positive active:text-positive",
-    fantasma: "text-brand font-semibold hover:text-brand-dark active:opacity-70",
+      "border border-white/14 bg-white/[0.04] text-text font-semibold hover:border-brand/55 hover:bg-white/[0.07] active:border-brand active:bg-brand/10",
+    fantasma: "text-text-muted font-semibold hover:bg-white/[0.05] hover:text-text active:bg-white/[0.08]",
+    // ação que apaga ou desfaz: contorno vermelho, nunca o destaque da página
+    perigo:
+      "border border-negative/45 bg-negative/[0.06] text-negative font-semibold hover:border-negative hover:bg-negative/15 active:bg-negative/20",
   };
   const porTamanho: Record<Tamanho, string> = {
     normal: "min-h-[44px] px-4 text-sm",

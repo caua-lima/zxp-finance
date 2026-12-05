@@ -185,7 +185,7 @@ export function Nav() {
         <nav className="flex flex-col gap-4 overflow-y-auto">
           {secoes.map((secao) => (
             <div key={secao.titulo}>
-              <p className="px-3 mb-1 text-xs font-semibold uppercase tracking-[0.12em] text-text-faint">
+              <p className="sobretitulo px-3 mb-1.5 text-text-faint">
                 {secao.titulo}
               </p>
               <div className="flex flex-col gap-0.5">
@@ -196,10 +196,10 @@ export function Nav() {
                       key={href}
                       href={href}
                       aria-current={ativo ? "page" : undefined}
-                      className={`flex items-center gap-3 rounded-lg border-l-[3px] px-2.5 py-2 text-sm font-medium transition-colors ${
+                      className={`flex min-h-[40px] items-center gap-3 rounded-xl border-l-[3px] px-2.5 py-2 text-sm font-medium transition-colors ${
                         ativo
-                          ? "border-brand bg-surface-2 text-brand"
-                          : "border-transparent text-text-muted hover:bg-surface hover:text-text"
+                          ? "border-brand bg-brand/10 text-text [&>svg]:text-brand"
+                          : "border-transparent text-text-muted hover:bg-white/[0.04] hover:text-text"
                       }`}
                     >
                       <Icon />
@@ -213,7 +213,7 @@ export function Nav() {
         </nav>
         <button
           onClick={handleLogout}
-          className="mt-auto flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface hover:text-text"
+          className="mt-auto flex min-h-[40px] items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-negative/10 hover:text-negative"
         >
           <IconSair />
           Sair
@@ -252,11 +252,11 @@ export function Nav() {
             className="relative max-h-[80vh] overflow-y-auto rounded-t-3xl border-t border-line-glow bg-[#120622]/95 backdrop-blur-xl pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl"
           >
             <div className="sticky top-0 flex items-center justify-between border-b border-line-soft bg-[#120622]/95 px-5 pb-3 pt-4">
-              <span className="text-sm font-semibold">Todas as seções</span>
+              <span className="titulo-secao">Todas as seções</span>
               <button
                 ref={botaoFechar}
                 onClick={() => setMenuAberto(false)}
-                className="-mr-2 rounded-lg px-3 py-2 text-sm text-text-muted active:bg-surface"
+                className="-mr-2 min-h-[44px] rounded-xl px-3 text-sm font-semibold text-text-muted hover:text-text active:bg-white/[0.06]"
               >
                 Fechar
               </button>
@@ -265,7 +265,7 @@ export function Nav() {
             <nav className="px-3 py-2">
               {secoes.map((secao) => (
                 <div key={secao.titulo} className="mb-3">
-                  <p className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.12em] text-text-faint">
+                  <p className="sobretitulo px-2 pb-1.5 pt-2 text-text-faint">
                     {secao.titulo}
                   </p>
                   <div className="flex flex-col">
@@ -278,12 +278,12 @@ export function Nav() {
                           onClick={() => setMenuAberto(false)}
                           aria-current={ativo ? "page" : undefined}
                           className={`flex min-h-[56px] items-center gap-3 rounded-xl px-2 py-2 transition-colors ${
-                            ativo ? "bg-surface-2" : "active:bg-surface"
+                            ativo ? "bg-brand/10" : "active:bg-white/[0.05]"
                           }`}
                         >
                           <span
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                              ativo ? "botao-sunset" : "bg-surface text-text-muted"
+                              ativo ? "botao-sunset" : "border border-line bg-white/[0.03] text-text-muted"
                             }`}
                           >
                             <Icon width={19} height={19} />
@@ -291,7 +291,7 @@ export function Nav() {
                           <span className="min-w-0">
                             <span
                               className={`block text-sm font-medium ${
-                                ativo ? "text-brand" : "text-text"
+                                ativo ? "text-text font-semibold" : "text-text"
                               }`}
                             >
                               {label}
@@ -311,9 +311,9 @@ export function Nav() {
 
               <button
                 onClick={handleLogout}
-                className="mt-1 flex min-h-[56px] w-full items-center gap-3 rounded-xl px-2 py-2 text-left active:bg-surface"
+                className="mt-1 flex min-h-[56px] w-full items-center gap-3 rounded-xl border-t border-line-soft px-2 py-2 pt-3 text-left active:bg-negative/10"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-negative">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-negative/30 bg-negative/[0.06] text-negative">
                   <IconSair width={19} height={19} />
                 </span>
                 <span className="text-sm font-medium text-negative">Sair da conta</span>
@@ -334,12 +334,12 @@ export function Nav() {
               aria-label={label}
               aria-current={ativo ? "page" : undefined}
               className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition-colors ${
-                ativo ? "text-brand" : "text-text-faint active:text-text-muted"
+                ativo ? "text-brand" : "text-text-muted active:text-text"
               }`}
             >
               <span
                 className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-                  ativo ? "bg-brand-soft" : ""
+                  ativo ? "bg-brand/15 shadow-[0_0_16px_-4px_rgba(255,41,133,0.6)]" : ""
                 }`}
               >
                 <Icon width={20} height={20} />
@@ -354,12 +354,12 @@ export function Nav() {
           aria-expanded={menuAberto}
           aria-label="Abrir todas as seções"
           className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition-colors ${
-            menuAberto || !emTabPrincipal ? "text-brand" : "text-text-faint active:text-text-muted"
+            menuAberto || !emTabPrincipal ? "text-brand" : "text-text-muted active:text-text"
           }`}
         >
           <span
             className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
-              menuAberto || !emTabPrincipal ? "bg-brand-soft" : ""
+              menuAberto || !emTabPrincipal ? "bg-brand/15 shadow-[0_0_16px_-4px_rgba(255,41,133,0.6)]" : ""
             }`}
           >
             <IconMais width={20} height={20} />

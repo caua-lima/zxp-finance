@@ -224,7 +224,7 @@ export default function ChatPage() {
 
           if (m.tipo === "confirmar") {
             return (
-              <div key={m.id} className="rounded-2xl border border-line bg-surface p-4">
+              <div key={m.id} className="cartao">
                 <p className="text-xs text-text-faint">Entendi assim:</p>
                 <p className="num mt-1 text-2xl font-bold text-gold">
                   {formatarMoeda(m.valor)}

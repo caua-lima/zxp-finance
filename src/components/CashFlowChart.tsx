@@ -28,7 +28,7 @@ export function CashFlowChart({
 
   if (pontos.length === 0) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-5 text-center">
+      <div className="cartao text-center">
         <p className="text-sm text-text-faint">
           Defina o saldo atual pra ver o fluxo de caixa do mês.
         </p>
@@ -64,17 +64,17 @@ export function CashFlowChart({
     : [];
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
+    <div className="cartao">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-medium text-text-muted">Fluxo de caixa</h2>
-        <div className="flex gap-1 rounded-lg border border-line p-0.5">
+        <h2 className="sobretitulo">Fluxo de caixa</h2>
+        <div className="segmentado segmentado-compacto" role="group" aria-label="Período">
           {(["7", "mes"] as Range[]).map((r) => (
             <button
               key={r}
+              type="button"
               onClick={() => setRange(r)}
-              className={`min-h-[40px] rounded-md px-3 py-1 text-xs font-medium transition-colors ${
-                range === r ? "border border-positive/60 bg-positive/10 text-positive" : "text-text-muted hover:text-text"
-              }`}
+              aria-pressed={range === r}
+              className="segmentado-opcao"
             >
               {r === "7" ? "7 dias" : "Mês"}
             </button>
@@ -121,20 +121,20 @@ export function CashFlowChart({
           );
         })}
       </div>
-      <div className="flex justify-between mt-1 text-[9px] text-text-faint">
+      <div className="num flex justify-between mt-1.5 text-[11px] text-text-muted">
         <span>{diaCurto(visiveis[0].data)}</span>
         <span>{diaCurto(visiveis[visiveis.length - 1].data)}</span>
       </div>
 
-      <div className="flex items-center gap-4 mt-3 text-xs text-text-faint">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs text-text-muted">
         <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-sm bg-positive/70" /> Entradas
+          <span className="h-2.5 w-2.5 rounded-sm bg-positive/70" /> Entradas
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-sm bg-negative/70" /> Saídas
+          <span className="h-2.5 w-2.5 rounded-sm bg-negative/70" /> Saídas
         </span>
         <span className="flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-brand" /> Saldo acumulado
+          <span className="h-0.5 w-3 rounded-full bg-brand" /> Saldo acumulado
         </span>
       </div>
 
@@ -150,7 +150,7 @@ export function CashFlowChart({
               {itensDoDia.map((e) => (
                 <li key={e.id} className="flex justify-between text-xs">
                   <span className="text-text truncate">{e.description}</span>
-                  <span className={e.type === "income" ? "text-positive" : "text-gold"}>
+                  <span className={`num shrink-0 ${e.type === "income" ? "text-positive" : "text-negative"}`}>
                     {e.type === "income" ? "+" : "-"} {formatarMoeda(e.amount)}
                   </span>
                 </li>

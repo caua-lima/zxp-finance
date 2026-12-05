@@ -181,26 +181,20 @@ export default function ParcelasPage() {
         onSubmit={handleSubmit}
         className="rounded-2xl border border-brand/40 bg-surface p-4 mb-4 space-y-3"
       >
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="segmentado" role="group" aria-label="Tipo">
           <button
             type="button"
+            aria-pressed={tipo === "cartao"}
             onClick={() => setTipo("cartao")}
-            className={`min-h-[42px] rounded-xl border text-xs font-medium transition-colors ${
-              tipo === "cartao"
-                ? "border-brand bg-brand-soft text-brand"
-                : "border-line text-text-faint active:bg-surface-2"
-            }`}
+            className="segmentado-opcao"
           >
             Cartão de crédito
           </button>
           <button
             type="button"
+            aria-pressed={tipo === "financiamento"}
             onClick={() => setTipo("financiamento")}
-            className={`min-h-[42px] rounded-xl border text-xs font-medium transition-colors ${
-              tipo === "financiamento"
-                ? "border-brand bg-brand-soft text-brand"
-                : "border-line text-text-faint active:bg-surface-2"
-            }`}
+            className="segmentado-opcao"
           >
             Financiamento
           </button>
@@ -269,7 +263,7 @@ export default function ParcelasPage() {
           </div>
         )}
 
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-surface-2/60 px-3 py-2.5 text-xs text-text-muted">
+        <label className="opcao">
           <input
             type="checkbox"
             checked={dividida}
@@ -280,7 +274,7 @@ export default function ParcelasPage() {
         </label>
 
         {tipo === "cartao" && (
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-surface-2/60 px-3 py-2.5 text-xs text-text-muted">
+          <label className="opcao">
             <input
               type="checkbox"
               checked={naFatura}
@@ -347,12 +341,12 @@ export default function ParcelasPage() {
                     onClick={() => setFiltro(g.chave)}
                     className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors ${
                       ativo
-                        ? "border-brand bg-brand-soft text-brand"
-                        : "border-line text-text-muted hover:text-text"
+                        ? "border-brand/60 bg-brand/15 text-text"
+                        : "border-line text-text-muted hover:border-white/20 hover:text-text"
                     }`}
                   >
                     {g.titulo}
-                    <span className={`tabular-nums ${ativo ? "text-brand" : "text-text-faint"}`}>{qtd}</span>
+                    <span className={`num ${ativo ? "text-brand" : "text-text-faint"}`}>{qtd}</span>
                   </button>
                 );
               })}
@@ -600,26 +594,20 @@ function ItemParcela({
   if (editando) {
     return (
       <li className="rounded-xl border border-brand/40 bg-surface px-4 py-3 space-y-2">
-        <div className="flex gap-2 text-xs">
+        <div className="segmentado segmentado-compacto" role="group" aria-label="Tipo">
           <button
             type="button"
+            aria-pressed={tipo === "cartao"}
             onClick={() => setTipo("cartao")}
-            className={`rounded-full px-3 py-1 border transition-colors ${
-              tipo === "cartao"
-                ? "border-brand bg-brand-soft text-brand"
-                : "border-line text-text-faint"
-            }`}
+            className="segmentado-opcao"
           >
             Cartão
           </button>
           <button
             type="button"
+            aria-pressed={tipo === "financiamento"}
             onClick={() => setTipo("financiamento")}
-            className={`rounded-full px-3 py-1 border transition-colors ${
-              tipo === "financiamento"
-                ? "border-brand bg-brand-soft text-brand"
-                : "border-line text-text-faint"
-            }`}
+            className="segmentado-opcao"
           >
             Financiamento
           </button>

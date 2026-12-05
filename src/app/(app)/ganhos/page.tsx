@@ -28,6 +28,7 @@ import { Botao } from "@/components/Botao";
 import { DarNome } from "@/components/DarNome";
 import { CampoImposto, ValorImposto } from "@/components/CampoImposto";
 import { Recolhivel } from "@/components/Recolhivel";
+import { Selo } from "@/components/Selo";
 
 type Tipo = "recorrente" | "pontual";
 
@@ -188,7 +189,7 @@ function ResumoDoMes({
   const progresso = liquidoTotal > 0 ? Math.min(100, (recebido / liquidoTotal) * 100) : 0;
   return (
     <section className="card-heroi p-5 md:p-6" aria-labelledby="resumo-ganhos">
-      <p id="resumo-ganhos" className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+      <p id="resumo-ganhos" className="sobretitulo">
         Líquido de {mesCurto}
       </p>
       <p className="num mt-2 text-[2.5rem] font-bold leading-none tracking-tight texto-sunset md:text-5xl">
@@ -293,11 +294,7 @@ function NovoRecebimento({
   }
 
   const opcaoTipo = (t: Tipo, titulo: string, detalhe: string) => (
-    <label
-      className={`flex min-h-[56px] cursor-pointer flex-col justify-center rounded-xl border px-3 py-2 transition-colors ${
-        tipo === t ? "border-brand bg-brand/10" : "border-white/10 bg-white/[0.03] hover:border-white/20"
-      }`}
-    >
+    <label className="segmentado-opcao flex min-h-[52px] flex-col items-center justify-center text-center">
       <input
         type="radio"
         name="ganhos-tipo"
@@ -306,8 +303,8 @@ function NovoRecebimento({
         onChange={() => setTipo(t)}
         className="sr-only"
       />
-      <span className={`text-sm font-semibold ${tipo === t ? "text-brand" : "text-text"}`}>{titulo}</span>
-      <span className="text-xs text-text-muted">{detalhe}</span>
+      <span className="text-sm font-semibold">{titulo}</span>
+      <span className="text-[11px] font-medium text-text-faint">{detalhe}</span>
     </label>
   );
 
@@ -321,7 +318,7 @@ function NovoRecebimento({
       <form onSubmit={enviar} noValidate className="space-y-4">
         <fieldset>
           <legend className="rotulo">Quando entra?</legend>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="segmentado">
             {opcaoTipo("pontual", `Só em ${mesCurto}`, "Uma vez, neste mês")}
             {opcaoTipo("recorrente", "Todo mês", "Repete até você pausar")}
           </div>
@@ -393,7 +390,7 @@ function NovoRecebimento({
         <CampoImposto id="ganhos-form-imposto" valor={imposto} onChange={setImposto} />
 
         {valor > 0 && (
-          <p className="rounded-xl bg-white/[0.04] px-3 py-2.5 text-sm text-text-muted" aria-live="polite">
+          <p className="aviso aviso-ok" aria-live="polite">
             Fica com você (estimativa):{" "}
             <span className="num font-bold text-positive">{formatarMoeda(liquidoPrevisto)}</span>
             {taxa > 0 && (
@@ -406,7 +403,7 @@ function NovoRecebimento({
         )}
 
         {falha && (
-          <p className="rounded-xl border border-negative/40 bg-negative-soft px-3 py-2.5 text-sm text-negative" role="alert">
+          <p className="aviso aviso-erro" role="alert">
             {falha}
           </p>
         )}
@@ -470,15 +467,15 @@ function Secao({
     <section>
       <div className="mb-2 flex items-end justify-between gap-3 px-1">
         <div className="min-w-0">
-          <h2 className="text-base">{titulo}</h2>
-          <p className="text-xs text-text-faint">{descricao}</p>
+          <h2 className="titulo-secao">{titulo}</h2>
+          <p className="texto-meta">{descricao}</p>
         </div>
         {itens.length > 0 && <span className="num shrink-0 text-sm font-semibold text-text-muted">{formatarMoeda(soma)}</span>}
       </div>
       {itens.length === 0 ? (
         <EmptyState mensagem={vazio} alvoId="ganhos-form-descricao" textoAcao="Adicionar recebimento" />
       ) : (
-        <ul className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-surface">
+        <ul className="cartao-lista">
           {itens.map((g) => item(g, true))}
         </ul>
       )}
@@ -532,7 +529,6 @@ function ItemGanho({
 
   const meta = [
     ganho.categoriaReceita,
-    ganho.tipo === "recorrente" ? "todo mês" : null,
     ganho.semImposto ? "sem imposto" : `imposto ${pct(taxa)}% de ${formatarMoeda(ganho.valor)}`,
     doBanco ? "🏦 banco" : null,
   ].filter(Boolean);
@@ -550,21 +546,28 @@ function ItemGanho({
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{ganho.descricao}</span>
-          <span className="block truncate text-xs text-text-faint">
-            {meta.join(" · ")}
-            {doBanco && ganho.nomeBanco && ganho.nomeBanco !== ganho.descricao ? ` · ${ganho.nomeBanco}` : ""}
+          <span className="mt-0.5 flex min-w-0 items-center gap-1.5">
+            <Selo tom={ganho.tipo === "recorrente" ? "marca" : "neutro"} simbolo={ganho.tipo === "recorrente" ? "↻" : undefined}>
+              {ganho.tipo === "recorrente" ? "Todo mês" : "Pontual"}
+            </Selo>
+            <span className="texto-meta truncate">
+              {meta.join(" · ")}
+              {doBanco && ganho.nomeBanco && ganho.nomeBanco !== ganho.descricao ? ` · ${ganho.nomeBanco}` : ""}
+            </span>
           </span>
         </span>
-        <span className="shrink-0 text-right">
+        <span className="flex shrink-0 flex-col items-end">
           <span className={`num block text-sm font-bold ${recebido ? "text-positive" : "text-info"}`}>
             {formatarMoeda(valorLiquido)}
           </span>
-          <span className="block text-[11px] text-text-faint">{recebido ? "✓ recebido" : "◌ a receber"}</span>
+          <Selo tom={recebido ? "ok" : "previsto"} simbolo={recebido ? "✓" : "◌"} className="mt-1">
+            {recebido ? "Recebido" : "A receber"}
+          </Selo>
         </span>
       </button>
 
       {aberto && (
-        <div className="surgir flex flex-wrap gap-2 px-3.5 pb-3">
+        <div className="surgir flex flex-wrap gap-2 border-t border-line-soft bg-white/[0.02] px-3.5 py-3">
           {ativo && (
             <Botao
               tamanho="pequeno"
@@ -589,7 +592,7 @@ function ItemGanho({
           </Botao>
           <Botao
             tamanho="pequeno"
-            variante="secundario"
+            variante="fantasma"
             onClick={() =>
               toast.sucessoSe(
                 onAlternarAtivo(ganho.id, !ativo),
@@ -600,7 +603,7 @@ function ItemGanho({
             {ativo ? textoPausar : "Reativar"}
           </Botao>
           {!ativo && (
-            <Botao tamanho="pequeno" variante="fantasma" className="text-negative!" onClick={() => setConfirmando(true)}>
+            <Botao tamanho="pequeno" variante="perigo" onClick={() => setConfirmando(true)}>
               Excluir de vez
             </Botao>
           )}
@@ -717,7 +720,7 @@ function EditarGanho({
       )}
       <CampoImposto id={`ganho-imposto-${ganho.id}`} valor={imposto} onChange={setImposto} />
       {falha && (
-        <p className="text-xs text-negative" role="alert">
+        <p className="aviso aviso-erro" role="alert">
           {falha}
         </p>
       )}
@@ -749,19 +752,19 @@ function Manutencao({ itens, onRemover }: { itens: Ganho[]; onRemover: (id: stri
         titulo={<span className="text-text-muted"><span aria-hidden="true">🛠 </span>Manutenção: {itens.length} registro{itens.length === 1 ? "" : "s"} incompleto{itens.length === 1 ? "" : "s"}</span>}
         className="border-dashed bg-transparent"
       >
-        <p className="text-xs leading-relaxed text-text-muted">
+        <p className="texto-meta">
           {itens.length === 1 ? "Este registro está" : "Estes registros estão"} sem o tipo (todo mês / só no mês), então
           não {itens.length === 1 ? "entra" : "entram"} em nenhum total. Normalmente é sobra de uma edição antiga. Se
           reconhecer como um recebimento real, cadastre de novo acima; se não, pode excluir.
         </p>
         <ul className="mt-3 space-y-2">
           {itens.map((g) => (
-            <li key={g.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5">
+            <li key={g.id} className="flex items-center justify-between gap-3 rounded-xl border border-line-soft bg-white/[0.02] px-3 py-2.5">
               <span className="min-w-0">
                 <span className="block truncate text-sm">{g.descricao || "Sem descrição"}</span>
                 <span className="num block text-xs text-text-faint">{formatarMoeda(g.valor ?? 0)}</span>
               </span>
-              <Botao variante="fantasma" tamanho="pequeno" className="text-negative!" onClick={() => setConfirmandoId(g.id)}>
+              <Botao variante="perigo" tamanho="pequeno" onClick={() => setConfirmandoId(g.id)}>
                 Excluir
               </Botao>
             </li>

@@ -76,7 +76,7 @@ export default function AssinaturasPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-line bg-surface p-4 mb-4 space-y-3"
+        className="cartao mb-4 space-y-3"
       >
         <div>
           <label htmlFor="assinaturas-form-nome" className="rotulo">
@@ -121,7 +121,7 @@ export default function AssinaturasPage() {
             ))}
           </select>
         </div>
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-surface-2/60 px-3 py-2.5 text-xs text-text-muted">
+        <label className="opcao">
           <input
             type="checkbox"
             checked={naFatura}
@@ -135,7 +135,7 @@ export default function AssinaturasPage() {
         </Botao>
       </form>
 
-      <div className="rounded-2xl border border-line bg-surface p-4 mb-5 space-y-2">
+      <div className="cartao mb-5 space-y-2">
         <div className="flex justify-between items-center">
           <span className="text-sm text-text-muted">
             Total ativo mensal (fora da fatura)
@@ -174,7 +174,7 @@ export default function AssinaturasPage() {
           {grupos.map(([grupoCartao, itens]) => (
             <div key={grupoCartao}>
               <div className="flex items-center justify-between mb-2 px-1">
-                <h2 className="text-sm font-medium text-text-muted">
+                <h2 className="sobretitulo">
                   💳 {grupoCartao}
                 </h2>
                 <span className="num text-xs text-text-faint">
@@ -312,7 +312,7 @@ function ItemAssinatura({
             <option value="revisar">Vale revisar</option>
           </select>
         </div>
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-surface-2/60 px-3 py-2.5 text-xs text-text-muted">
+        <label className="opcao">
           <input
             type="checkbox"
             checked={naFatura}

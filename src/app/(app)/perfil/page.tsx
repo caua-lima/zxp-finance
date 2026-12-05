@@ -112,7 +112,7 @@ export default function PerfilPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* quem você é */}
-        <fieldset className="rounded-2xl border border-line bg-surface p-4 space-y-3">
+        <fieldset className="cartao space-y-3">
           <legend className="px-2 text-xs font-semibold text-text-muted">Quem você é</legend>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -157,7 +157,7 @@ export default function PerfilPage() {
         </fieldset>
 
         {/* estudo */}
-        <fieldset className="rounded-2xl border border-line bg-surface p-4 space-y-3">
+        <fieldset className="cartao space-y-3">
           <legend className="px-2 text-xs font-semibold text-text-muted">Estudo</legend>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -198,7 +198,7 @@ export default function PerfilPage() {
         </fieldset>
 
         {/* trabalho e casa */}
-        <fieldset className="rounded-2xl border border-line bg-surface p-4 space-y-3">
+        <fieldset className="cartao space-y-3">
           <legend className="px-2 text-xs font-semibold text-text-muted">Trabalho e casa</legend>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -273,7 +273,7 @@ export default function PerfilPage() {
         </fieldset>
 
         {/* biografia */}
-        <fieldset className="rounded-2xl border border-line bg-surface p-4 space-y-2">
+        <fieldset className="cartao space-y-2">
           <legend className="px-2 text-xs font-semibold text-text-muted">Seu cenário</legend>
           <p className="text-xs text-text-faint">
             O contexto que os números sozinhos não contam — de onde você veio,
@@ -296,11 +296,11 @@ export default function PerfilPage() {
         </button>
       </form>
 
-      <h2 className="mt-10 mb-1 px-1 text-base">Conta e segurança</h2>
+      <h2 className="mt-10 mb-1 px-1 titulo-secao">Conta e segurança</h2>
       <p className="mb-3 px-1 text-xs text-text-faint">Como você entra no app.</p>
       <AcessoConta />
 
-      <h2 className="mt-10 mb-1 px-1 text-base">Preferências e dados</h2>
+      <h2 className="mt-10 mb-1 px-1 titulo-secao">Preferências e dados</h2>
       <p className="mb-3 px-1 text-xs text-text-faint">Módulos, imposto padrão, início da contagem e exportação.</p>
       <div>
         <ConfiguracoesConta />

@@ -100,9 +100,9 @@ export default function ContasPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-line bg-surface p-4 mb-4 space-y-3"
+        className="cartao mb-4 space-y-3"
       >
-        <div role="radiogroup" aria-label="Tipo de conta" className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
+        <div role="radiogroup" aria-label="Tipo de conta" className="segmentado">
           {(
             [
               ["fixa", "Todo mês"],
@@ -115,9 +115,7 @@ export default function ContasPage() {
               role="radio"
               aria-checked={tipo === valorTipo}
               onClick={() => setTipo(valorTipo)}
-              className={`min-h-[40px] rounded-lg text-sm font-medium transition-colors ${
-                tipo === valorTipo ? "bg-surface text-text shadow-sm" : "text-text-muted hover:text-text"
-              }`}
+              className="segmentado-opcao"
             >
               {rotulo}
             </button>
@@ -208,7 +206,7 @@ export default function ContasPage() {
         </Botao>
       </form>
 
-      <div className="rounded-2xl border border-line bg-surface p-4 mb-5 flex justify-between items-center">
+      <div className="cartao mb-5 flex justify-between items-center">
         <span className="text-sm text-text-muted">Total fixo mensal</span>
         <span className="num text-lg font-semibold text-gold">
           {formatarMoeda(total)}
@@ -263,7 +261,7 @@ function GrupoCategoria({
   return (
     <div>
       <div className="flex items-center justify-between mb-2 px-1">
-        <h2 className="text-sm font-medium text-text-muted flex items-center gap-1.5">
+        <h2 className="sobretitulo flex items-center gap-1.5">
           <span>{iconeCategoria(categoria)}</span>
           {categoria}
         </h2>

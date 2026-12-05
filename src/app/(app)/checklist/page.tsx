@@ -206,7 +206,7 @@ export default function ChecklistPage() {
       <MonthSelector mes={mes} onChange={setMes} />
       <ErroBanner mensagem={erro} />
       {monthClose.fechado && (
-        <div className="mb-4 rounded-xl border border-line-soft bg-surface-2/50 px-4 py-3 text-xs text-text-faint">
+        <div className="aviso mb-4 text-xs">
           🔒 Mês fechado — marcar pago fica bloqueado. Reabra na aba DRE pra
           corrigir algo.
         </div>
@@ -222,7 +222,7 @@ export default function ChecklistPage() {
       ) : (
         <div className="space-y-5">
           {/* PROGRESSO */}
-          <div className="rounded-2xl border border-line bg-surface p-5">
+          <div className="cartao">
             <div className="flex items-baseline justify-between mb-3">
               <span className="text-sm text-text-muted">
                 {itensPagos.length} de {todosItens.length} pagas
@@ -275,7 +275,7 @@ export default function ChecklistPage() {
               grupo.itens.length > 0 && (
                 <div key={grupo.titulo}>
                   <div className="flex items-center justify-between mb-2 px-1">
-                    <h2 className="text-sm font-medium text-text-muted">
+                    <h2 className="sobretitulo">
                       {grupo.titulo}
                     </h2>
                     <span className="text-xs text-text-faint">

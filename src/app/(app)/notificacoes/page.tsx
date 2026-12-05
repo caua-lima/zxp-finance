@@ -70,7 +70,7 @@ export default function NotificacoesPage() {
       {/* central */}
       <section aria-labelledby="central-titulo">
         <div className="mb-2 flex items-center justify-between px-1">
-          <h2 id="central-titulo" className="text-base">
+          <h2 id="central-titulo" className="titulo-secao">
             Avisos {central.naoLidas > 0 && `· ${central.naoLidas} não lido${central.naoLidas === 1 ? "" : "s"}`}
           </h2>
           {central.naoLidas > 0 && (
@@ -86,7 +86,7 @@ export default function NotificacoesPage() {
             Nenhum aviso ainda. Eles aparecem aqui mesmo que o push esteja desligado.
           </p>
         ) : (
-          <ul className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-surface">
+          <ul className="cartao-lista">
             {central.itens.map((n) => (
               <li key={n.id}>
                 <Link
@@ -122,8 +122,8 @@ export default function NotificacoesPage() {
       </section>
 
       {/* este aparelho */}
-      <section className="rounded-2xl border border-line bg-surface p-4" aria-labelledby="aparelho-titulo">
-        <h2 id="aparelho-titulo" className="text-sm font-semibold">
+      <section className="cartao" aria-labelledby="aparelho-titulo">
+        <h2 id="aparelho-titulo" className="titulo-secao">
           Este aparelho
         </h2>
         <p
@@ -168,8 +168,8 @@ export default function NotificacoesPage() {
       </section>
 
       {/* preferências */}
-      <section className="rounded-2xl border border-line bg-surface p-4" aria-labelledby="prefs-titulo">
-        <h2 id="prefs-titulo" className="text-sm font-semibold">
+      <section className="cartao" aria-labelledby="prefs-titulo">
+        <h2 id="prefs-titulo" className="titulo-secao">
           O que você quer receber
         </h2>
         <ul className="mt-2 divide-y divide-line-soft">

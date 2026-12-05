@@ -501,7 +501,7 @@ export default function SaldoPage() {
 
       {/* gastos do mês, por dia */}
       <div className="mb-2 flex items-baseline justify-between px-1">
-        <h2 className="text-sm font-medium text-text-muted">
+        <h2 className="sobretitulo">
           Investido em você em {formatarMes(mes).split(" ")[0].toLowerCase()}
         </h2>
         <span className="num text-sm font-semibold text-gold">{formatarMoeda(totalDoMes)}</span>
@@ -521,7 +521,7 @@ export default function SaldoPage() {
                 <span>{rotuloDoDia(dia, hoje)}</span>
                 <span>{formatarMoeda(itens.reduce((acc, g) => acc + g.valor, 0))}</span>
               </div>
-              <ul className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-surface">
+              <ul className="cartao-lista">
                 {itens.map((g) => (
                   <ItemGasto
                     key={g.id}
@@ -990,9 +990,8 @@ function ItemGasto({
           )}
           <Botao
             onClick={() => setConfirmandoExclusao(true)}
-            variante="fantasma"
+            variante="perigo"
             tamanho="pequeno"
-            className="text-negative!"
           >
             Excluir
           </Botao>
@@ -1075,12 +1074,12 @@ function EntradasDoBanco({ ganhos, mes }: { ganhos: Ganho[]; mes: string }) {
   return (
     <div className="mt-5">
       <div className="mb-2 flex items-baseline justify-between px-1">
-        <h2 className="text-sm font-medium text-text-muted">
+        <h2 className="sobretitulo">
           Entrou em {formatarMes(mes).split(" ")[0].toLowerCase()}
         </h2>
         <span className="num text-sm font-semibold text-positive">{formatarMoeda(total)}</span>
       </div>
-      <ul className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-surface">
+      <ul className="cartao-lista">
         {doBanco.map((g) => (
           <ItemEntrada
             key={g.id}
