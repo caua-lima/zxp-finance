@@ -52,18 +52,34 @@ export function CenaViceCity({ className = "" }: { className?: string }) {
   );
 }
 
-function Coqueiro({ x, altura, inclinacao }: { x: number; altura: number; inclinacao: number }) {
-  const topo = 220 - altura;
+/** Coqueiro em silhueta. `base` é o y do chão; `cor` aceita cor ou url(#degradê). */
+export function Coqueiro({
+  x,
+  altura,
+  inclinacao,
+  base = 220,
+  cor = "#24103d",
+  escala = 1,
+}: {
+  x: number;
+  altura: number;
+  inclinacao: number;
+  base?: number;
+  cor?: string;
+  escala?: number;
+}) {
+  const topo = base - altura;
   const tx = x + inclinacao * 2;
+  const g = 3 * escala;
   return (
-    <g fill="#24103d">
+    <g fill={cor}>
       <path
-        d={`M${x - 3} 220 Q${x + inclinacao} ${topo + altura / 2} ${tx - 1.5} ${topo} L${tx + 1.5} ${topo} Q${x + inclinacao + 4} ${topo + altura / 2} ${x + 3} 220 Z`}
+        d={`M${x - g} ${base} Q${x + inclinacao} ${topo + altura / 2} ${tx - g / 2} ${topo} L${tx + g / 2} ${topo} Q${x + inclinacao + g + 1} ${topo + altura / 2} ${x + g} ${base} Z`}
       />
       {[-150, -110, -70, -30, 10, 40].map((ang) => (
         <path
           key={ang}
-          transform={`translate(${tx} ${topo}) rotate(${ang})`}
+          transform={`translate(${tx} ${topo}) rotate(${ang}) scale(${escala})`}
           d="M0 0 C 12 -10, 30 -10, 44 2 C 30 -3, 14 -2, 0 4 Z"
         />
       ))}

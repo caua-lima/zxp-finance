@@ -9,6 +9,7 @@ import { SemConexao } from "@/components/SemConexao";
 import { useConfigApp } from "@/lib/useConfigApp";
 import { useAcesso } from "@/lib/useAcesso";
 import { AcessoBloqueado } from "@/components/AcessoBloqueado";
+import { FundoTropical } from "@/components/FundoTropical";
 
 export default function AppLayout({
   children,
@@ -45,6 +46,7 @@ export default function AppLayout({
 
   return (
     <ToastProvider>
+      <FundoTropical />
       <div className="flex flex-1 flex-col md:flex-row">
         <Nav />
         <main className="flex-1 min-w-0 px-4 py-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:px-10 md:py-10 md:pb-10">
