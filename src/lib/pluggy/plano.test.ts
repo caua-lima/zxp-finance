@@ -349,6 +349,17 @@ describe("nome que você dá a quem te paga (entrada)", async () => {
     assert.deepEqual([g.descricao, g.categoriaReceita, g.nomeBanco], ["Salário", "Salário", "Zxp Solutions"]);
   });
 
+  test("imposto definido pro pagador (4% no salário) vale nos próximos; sem definir, entra sem imposto", () => {
+    const comImposto = new Map([
+      [chaveApelido(chave(), "ganho"), { descricao: "Salário", categoriaReceita: "Salário", semImposto: false, taxaImposto: 0.04, atualizadoEm: 1 }],
+    ]);
+    const p = planejarSincronizacao(vazio({ apelidos: comImposto }), banco([recebido("d", 5000, "2026-11-09")]));
+    const g = escrita(p, "ganhos/")[0].dados as unknown as Ganho;
+    assert.deepEqual([g.semImposto, g.taxaImposto, g.valor], [false, 0.04, 5000]);
+    const sem = planejarSincronizacao(vazio({ apelidos: salario() }), banco([recebido("e", 5000, "2026-11-09")]));
+    assert.equal((escrita(sem, "ganhos/")[0].dados as unknown as Ganho).semImposto, true);
+  });
+
   test("o nome da entrada não renomeia um Pix que você manda pra mesma empresa", () => {
     const p = planejarSincronizacao(vazio({ apelidos: salario() }), banco([enviado("c", 50, "2026-11-09")]));
     assert.equal((escrita(p, "gastos/")[0].dados as unknown as Gasto).descricao, "Zxp Solutions");

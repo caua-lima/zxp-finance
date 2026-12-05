@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { mesPadrao, formatarMoeda, taxaImpostoAtual, calcularImposto, arredondarCentavos, Ganho } from "@/lib/types";
+import { mesPadrao, formatarMoeda, impostoDoGanho, taxaDoGanho, arredondarCentavos, Ganho } from "@/lib/types";
 import { useConfigApp } from "@/lib/useConfigApp";
 import { valorNoMes } from "@/lib/finance/recorrencia";
 import { CATEGORIAS_RECEITA, iconeCategoriaReceita } from "@/lib/categoriasFinanceiras";
@@ -18,6 +18,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 import { Botao } from "@/components/Botao";
 import { DarNome } from "@/components/DarNome";
+import { CampoImposto, ValorImposto } from "@/components/CampoImposto";
 import { BotaoIcone, AcoesItem } from "@/components/BotaoIcone";
 import { IconEditar, IconExcluir } from "@/components/icons";
 
@@ -50,7 +51,7 @@ export default function GanhosPage() {
   const [valor, setValor] = useState(0);
   const [tipo, setTipo] = useState<Tipo>("pontual");
   const [categoriaReceita, setCategoriaReceita] = useState("");
-  const [semImposto, setSemImposto] = useState(false);
+  const [impostoNovo, setImpostoNovo] = useState<ValorImposto>({ semImposto: false, taxaImposto: null });
   // a categoria acompanha a descrição até você escolher uma na mão
   const [categoriaManual, setCategoriaManual] = useState(false);
   const toast = useToast();
@@ -60,7 +61,7 @@ export default function GanhosPage() {
   }
 
   // o que cai na conta: valor menos o imposto, salvo "sem imposto"
-  const liquido = (g: Ganho) => arredondarCentavos(g.semImposto ? g.valor : g.valor - calcularImposto(g.valor));
+  const liquido = (g: Ganho) => arredondarCentavos(g.valor - impostoDoGanho(g));
 
   function alternarRecebido(g: Ganho, recebido: boolean) {
     const entraNoSaldo = !!config?.entradasNoSaldo;
@@ -83,13 +84,13 @@ export default function GanhosPage() {
     if (!desc || !valor) return;
     setDescricao("");
     setValor(0);
-    setSemImposto(false);
+    setImpostoNovo({ semImposto: false, taxaImposto: null });
     setCategoriaManual(false);
     setCategoriaReceita("");
     const operacao =
       tipo === "recorrente"
-        ? adicionarRecorrente(desc, valor, categoriaReceita || undefined, semImposto)
-        : adicionarPontual(desc, valor, categoriaReceita || undefined, true, semImposto);
+        ? adicionarRecorrente(desc, valor, categoriaReceita || undefined, impostoNovo.semImposto, impostoNovo.taxaImposto)
+        : adicionarPontual(desc, valor, categoriaReceita || undefined, true, impostoNovo.semImposto, undefined, impostoNovo.taxaImposto);
     toast.sucessoSe(operacao, `"${desc}" adicionado.`);
   }
 
@@ -166,15 +167,7 @@ export default function GanhosPage() {
             </select>
           </div>
         </div>
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-surface-2/60 px-3 py-2.5 text-xs text-text-muted">
-          <input
-            type="checkbox"
-            checked={semImposto}
-            onChange={(e) => setSemImposto(e.target.checked)}
-            className="h-5 w-5 shrink-0 accent-brand"
-          />
-          Já chega sem imposto (ex: bico, trabalho por fora)
-        </label>
+        <CampoImposto id="ganhos-form-imposto" valor={impostoNovo} onChange={setImpostoNovo} />
         <Botao type="submit" larguraTotal>
           Adicionar ganho
         </Botao>
@@ -189,7 +182,7 @@ export default function GanhosPage() {
         </div>
         <div className="flex justify-between items-center">
           <span className="text-sm text-text-muted">
-            Imposto ({(taxaImpostoAtual() * 100).toFixed(1).replace(".0", "")}% sobre o que não é &quot;sem imposto&quot;)
+            Imposto (cada recebimento com a taxa dele)
           </span>
           <span className="text-base font-medium text-negative">
             − {formatarMoeda(imposto)}
@@ -324,7 +317,7 @@ function Secao({
   comAtivo?: boolean;
   onEditar: (
     id: string,
-    dados: { descricao: string; valor: number; categoriaReceita?: string; semImposto?: boolean }
+    dados: { descricao: string; valor: number; categoriaReceita?: string; semImposto?: boolean; taxaImposto?: number | null }
   ) => Promise<boolean>;
   onRemover: (id: string, motivo: string) => Promise<boolean>;
   onAlternarAtivo?: (id: string, ativo: boolean) => Promise<boolean>;
@@ -372,7 +365,7 @@ function ItemGanho({
   comAtivo?: boolean;
   onEditar: (
     id: string,
-    dados: { descricao: string; valor: number; categoriaReceita?: string; semImposto?: boolean }
+    dados: { descricao: string; valor: number; categoriaReceita?: string; semImposto?: boolean; taxaImposto?: number | null }
   ) => Promise<boolean>;
   onRemover: (id: string, motivo: string) => Promise<boolean>;
   onAlternarAtivo?: (id: string, ativo: boolean) => Promise<boolean>;
@@ -385,7 +378,10 @@ function ItemGanho({
   const [descricao, setDescricao] = useState(ganho.descricao);
   const [valor, setValor] = useState(ganho.valor);
   const [categoriaReceita, setCategoriaReceita] = useState(ganho.categoriaReceita ?? "");
-  const [semImposto, setSemImposto] = useState(!!ganho.semImposto);
+  const [imposto, setImposto] = useState<ValorImposto>({
+    semImposto: !!ganho.semImposto,
+    taxaImposto: ganho.semImposto ? null : ganho.taxaImposto ?? null,
+  });
   const toast = useToast();
 
   const estaAtivo =
@@ -400,7 +396,8 @@ function ItemGanho({
         descricao: desc,
         valor,
         categoriaReceita: categoriaReceita || undefined,
-        semImposto,
+        semImposto: imposto.semImposto,
+        taxaImposto: imposto.taxaImposto,
       }),
       "Ganho atualizado."
     );
@@ -439,15 +436,7 @@ function ItemGanho({
             </select>
           </div>
         </div>
-        <label className="flex cursor-pointer items-center gap-2.5 rounded-xl bg-surface-2/60 px-3 py-2.5 text-xs text-text-muted">
-          <input
-            type="checkbox"
-            checked={semImposto}
-            onChange={(e) => setSemImposto(e.target.checked)}
-            className="h-5 w-5 shrink-0 accent-brand"
-          />
-          Já chega sem imposto (ex: bico, trabalho por fora)
-        </label>
+        <CampoImposto id={`ganho-imposto-${ganho.id}`} valor={imposto} onChange={setImposto} />
         <div className="flex gap-2">
           <Botao onClick={salvar} larguraTotal>
             Salvar
@@ -485,8 +474,13 @@ function ItemGanho({
           {ganho.origem === "banco" && ganho.nomeBanco && ganho.nomeBanco !== ganho.descricao && (
             <span className="block truncate text-xs text-text-faint">🏦 {ganho.nomeBanco}</span>
           )}
-          {ganho.semImposto && (
+          {ganho.semImposto ? (
             <span className="text-xs text-text-faint">sem imposto</span>
+          ) : (
+            <span className="text-xs text-text-faint">
+              imposto {String(Math.round(taxaDoGanho(ganho) * 1000) / 10).replace(".", ",")}% · líquido{" "}
+              <span className="num">{formatarMoeda(arredondarCentavos(ganho.valor - impostoDoGanho(ganho)))}</span>
+            </span>
           )}
         </div>
         <span className="shrink-0 text-sm font-medium text-positive">

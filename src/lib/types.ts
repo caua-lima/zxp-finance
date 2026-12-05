@@ -12,6 +12,8 @@ export interface Ganho {
   descricao: string;
   valor: number;
   semImposto?: boolean; // true pra renda que já chega líquida (ex: bico, trabalho por fora) — não desconta o imposto padrão dela
+  /** Imposto próprio deste recebimento, em fração (0.04 = 4%). Ausente = a taxa padrão do Perfil. */
+  taxaImposto?: number | null;
   /** Mês ("AAAA-MM") das comissões que esse pagamento quita — vínculo explícito com a previsão. */
   origemComissao?: string;
   /**
@@ -486,6 +488,29 @@ export function taxaImpostoAtual(): number {
 
 export function calcularImposto(valorBruto: number, taxa: number = taxaImposto): number {
   return valorBruto * taxa;
+}
+
+/** Taxa válida (0 a 50%) ou null. */
+export function taxaValida(v: unknown): number | null {
+  return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 0.5 ? v : null;
+}
+
+/** A taxa que vale pra este recebimento: 0 se "sem imposto", a dele se tiver, senão a padrão. */
+export function taxaDoGanho(
+  g: Pick<Ganho, "semImposto" | "taxaImposto">,
+  taxaPadrao: number = taxaImposto
+): number {
+  if (g.semImposto) return 0;
+  return taxaValida(g.taxaImposto) ?? taxaPadrao;
+}
+
+/** Imposto de um recebimento (valor padrão: o do próprio ganho). */
+export function impostoDoGanho(
+  g: Pick<Ganho, "semImposto" | "taxaImposto" | "valor">,
+  valor: number = g.valor,
+  taxaPadrao: number = taxaImposto
+): number {
+  return calcularImposto(valor, taxaDoGanho(g, taxaPadrao));
 }
 
 // ---------------------------------------------------------------------------

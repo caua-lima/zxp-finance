@@ -158,8 +158,10 @@ service cloud.firestore {
           && criaOuAltera(['tipo', 'mes', 'ativo', 'arquivado', 'recebido', 'recebidoEm',
                            'categoriaReceita', 'descricao', 'valor', 'semImposto',
                            'origemComissao', 'entrouNoSaldo', 'valorRecebido', 'inicioEm',
-                           'desativadaEm', 'historicoValores', 'pausas', 'criadoEm'])
+                           'desativadaEm', 'historicoValores', 'pausas', 'criadoEm', 'taxaImposto'])
           && numeroEntre(request.resource.data.valor, 0, 10000000)
+          && (opcional(request.resource.data, 'taxaImposto') || request.resource.data.taxaImposto == null
+              || numeroEntre(request.resource.data.taxaImposto, 0, 0.5))
           && texto(request.resource.data.descricao, 200);
         allow delete: if dono(uid) && mesLivre(uid);
       }

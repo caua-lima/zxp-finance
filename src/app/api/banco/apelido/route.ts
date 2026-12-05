@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { donoDoBanco } from "@/lib/pluggy/acesso";
 import { darNome } from "@/lib/pluggy/darNome";
 import { lerJson, texto } from "@/lib/validacao";
+import { taxaValida } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +24,10 @@ export async function POST(req: NextRequest) {
     descricao,
     categoria: texto(corpo?.categoria, 1, 40),
     escopo: corpo?.escopo === "todos" ? "todos" : "este",
+    // só pra entrada: imposto deste recebimento (e dos próximos, no "todos")
+    ...(corpo?.tipo === "ganho" && typeof corpo?.semImposto === "boolean"
+      ? { imposto: { semImposto: corpo.semImposto, taxaImposto: corpo.semImposto ? null : taxaValida(corpo?.taxaImposto) } }
+      : {}),
   });
   if (!resultado.ok) return NextResponse.json({ erro: resultado.erro }, { status: resultado.status });
   return NextResponse.json(resultado);

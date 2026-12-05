@@ -9,7 +9,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import { Ganho, calcularImposto, mesPadrao } from "./types";
+import { Ganho, impostoDoGanho, mesPadrao } from "./types";
 import { useAuth } from "./AuthContext";
 import { mensagemErro } from "./erroFirebase";
 import { anexarAuditLog } from "./auditoria";
@@ -68,7 +68,8 @@ export function useGanhos(mes: string) {
     descricao: string,
     valor: number,
     categoriaReceita?: string,
-    semImposto: boolean = false
+    semImposto: boolean = false,
+    taxaImposto: number | null = null
   ) {
     if (!user) return false;
     try {
@@ -79,6 +80,7 @@ export function useGanhos(mes: string) {
         valor,
         ...(categoriaReceita ? { categoriaReceita } : {}),
         ...(semImposto ? { semImposto } : {}),
+        ...(!semImposto && taxaImposto !== null ? { taxaImposto } : {}),
         criadoEm: Date.now(),
       });
       setErro(null);
@@ -95,7 +97,8 @@ export function useGanhos(mes: string) {
     categoriaReceita?: string,
     recebido: boolean = true,
     semImposto: boolean = false,
-    origemComissao?: string
+    origemComissao?: string,
+    taxaImposto: number | null = null
   ) {
     if (!user) return false;
     try {
@@ -106,6 +109,7 @@ export function useGanhos(mes: string) {
         valor,
         ...(categoriaReceita ? { categoriaReceita } : {}),
         ...(semImposto ? { semImposto } : {}),
+        ...(!semImposto && taxaImposto !== null ? { taxaImposto } : {}),
         ...(origemComissao ? { origemComissao } : {}),
         // ganho pontual normalmente é lançado depois que o dinheiro já
         // caiu (igual gasto) — recebido:true por padrão evita "Entradas
@@ -125,7 +129,7 @@ export function useGanhos(mes: string) {
 
   async function editar(
     id: string,
-    dados: { descricao: string; valor: number; categoriaReceita?: string; semImposto?: boolean }
+    dados: { descricao: string; valor: number; categoriaReceita?: string; semImposto?: boolean; taxaImposto?: number | null }
   ) {
     if (!user) return false;
     const ganho = todos.find((g) => g.id === id);
@@ -140,6 +144,10 @@ export function useGanhos(mes: string) {
         valor: dados.valor,
         categoriaReceita: dados.categoriaReceita ?? null,
         semImposto: !!dados.semImposto,
+        // só grava a taxa própria quando muda (campo novo nas regras)
+        ...(dados.taxaImposto !== undefined && (dados.taxaImposto ?? null) !== (ganho?.taxaImposto ?? null)
+          ? { taxaImposto: dados.taxaImposto ?? null }
+          : {}),
         ...(mudouValorRecorrente
           ? { historicoValores: historicoAoMudarValor(recorrenciaDoGanho(ganho!), dados.valor, mesPadrao()) }
           : {}),
@@ -155,6 +163,7 @@ export function useGanhos(mes: string) {
             valor: ganho.valor,
             categoriaReceita: ganho.categoriaReceita,
             semImposto: ganho.semImposto,
+            taxaImposto: ganho.taxaImposto ?? null,
           },
           after: dados,
         });
@@ -335,11 +344,11 @@ export function useGanhos(mes: string) {
   // Imposto só incide sobre o que não foi marcado como "sem imposto" (ex:
   // bico/trabalho por fora recebido já líquido) — não é uma taxa sobre o
   // total, é a soma do imposto de cada ganho tributável individualmente.
-  const totalTributavel =
-    [...recorrentesNoMes.map((g) => ({ ...g, valor: valorNoMes(g, mes) })), ...pontuais.filter((g) => !g.arquivado)]
-      .filter((g) => !g.semImposto)
-      .reduce((acc, g) => acc + g.valor, 0);
-  const imposto = calcularImposto(totalTributavel);
+  // cada um com a própria taxa (ex.: salário com 4%), senão a padrão do Perfil
+  const imposto = [
+    ...recorrentesNoMes.map((g) => ({ ...g, valor: valorNoMes(g, mes) })),
+    ...pontuais.filter((g) => !g.arquivado),
+  ].reduce((acc, g) => acc + impostoDoGanho(g), 0);
   const totalLiquido = total - imposto;
 
   // ganhos avulsos que entraram no saldo (todos os meses) — o saldo confirmado precisa deles

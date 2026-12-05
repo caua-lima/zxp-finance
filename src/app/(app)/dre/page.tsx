@@ -7,7 +7,6 @@ import {
   formatarMoeda,
   parcelasRestantesEm,
   valorMinhaParte,
-  taxaImpostoAtual,
   Ganho,
   ContaFixa,
   Assinatura,
@@ -320,7 +319,7 @@ export default function DrePage() {
                 ? "border-brand/25 bg-positive-soft"
                 : "border-negative/40 bg-negative-soft"
             }`}
-            title={`Receita operacional sem reembolso (− imposto de ${(taxaImpostoAtual() * 100).toFixed(1).replace(".0", "")}%) − despesas variáveis − despesas recorrentes − parcelas e cartão`}
+            title={`Receita operacional sem reembolso (− imposto de cada recebimento) − despesas variáveis − despesas recorrentes − parcelas e cartão`}
           >
             <p className="text-sm text-text-muted">Resultado operacional pessoal</p>
             <p
@@ -583,7 +582,7 @@ export default function DrePage() {
             </SubGrupo>
             <TotalLinha label="Receita bruta" valor={ganhos.total} />
             <TotalLinha
-              label={`(−) Imposto (${(taxaImpostoAtual() * 100).toFixed(1).replace(".0", "")}%)`}
+              label="(−) Imposto"
               valor={ganhos.imposto}
               cor="text-negative"
             />

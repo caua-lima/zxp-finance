@@ -1,6 +1,6 @@
 import { listarDocumentos, obterDocumento } from "@/lib/firestoreRest";
 import {
-  calcularImposto,
+  impostoDoGanho,
   configFinanceiraDe,
   arredondarCentavos,
   mesPadrao,
@@ -96,7 +96,7 @@ export async function montarContextoSimulacao(uid: string): Promise<ContextoSimu
       .filter((g) => g.tipo === "recorrente" && recorrenciaNoMes(recorrenciaDoGanho(g), mesAtual))
       .reduce((acc, g) => {
         const v = valorNoMes(g, mesAtual);
-        return acc + v - (g.semImposto ? 0 : calcularImposto(v, taxa));
+        return acc + v - impostoDoGanho(g, v, taxa);
       }, 0)
   );
 

@@ -9,6 +9,9 @@ export interface Apelido {
   descricao: string;
   categoria?: string | null;
   categoriaReceita?: string | null;
+  /** Entrada: imposto dos próximos recebimentos desse pagador. */
+  semImposto?: boolean;
+  taxaImposto?: number | null;
   /** Nome que o banco manda pra esse destinatário (pra você reconhecer). */
   nomeBanco?: string | null;
   atualizadoEm: number;

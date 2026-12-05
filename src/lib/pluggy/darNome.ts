@@ -7,6 +7,8 @@ export interface PedidoDeNome {
   descricao: string;
   categoria: string | null;
   escopo: "este" | "todos";
+  /** Só entrada: imposto do recebimento (null = taxa padrão do Perfil). */
+  imposto?: { semImposto: boolean; taxaImposto: number | null };
 }
 
 export type ResultadoDeNome =
@@ -23,7 +25,7 @@ export type ResultadoDeNome =
  */
 export async function darNome(uid: string, pedido: PedidoDeNome): Promise<ResultadoDeNome> {
   const base = `usuarios/${uid}`;
-  const { colecao, id, descricao, categoria, escopo } = pedido;
+  const { colecao, id, descricao, categoria, escopo, imposto } = pedido;
   const alvo = await obterDocumento<Record<string, unknown>>(`${base}/${colecao}/${id}`);
   if (!alvo || alvo.origem !== "banco") {
     return { ok: false, status: 404, erro: "Esse lançamento não veio do banco." };
@@ -43,7 +45,11 @@ export async function darNome(uid: string, pedido: PedidoDeNome): Promise<Result
   }
 
   const campoCategoria = colecao === "gastos" ? "categoria" : "categoriaReceita";
-  const mudanca = { descricao, ...(categoria ? { [campoCategoria]: categoria } : {}) };
+  const mudanca = {
+    descricao,
+    ...(categoria ? { [campoCategoria]: categoria } : {}),
+    ...(colecao === "ganhos" && imposto ? { semImposto: imposto.semImposto, taxaImposto: imposto.taxaImposto } : {}),
+  };
   const escritas: Escrita[] = [];
   let ignorados = 0;
 
@@ -64,6 +70,7 @@ export async function darNome(uid: string, pedido: PedidoDeNome): Promise<Result
       dados: {
         descricao,
         ...(categoria ? { [campoCategoria]: categoria } : {}),
+        ...(colecao === "ganhos" && imposto ? { semImposto: imposto.semImposto, taxaImposto: imposto.taxaImposto } : {}),
         nomeBanco: typeof alvo.nomeBanco === "string" ? alvo.nomeBanco : null,
         atualizadoEm: Date.now(),
       },

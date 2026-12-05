@@ -9,6 +9,7 @@ import { sugerirCategoria, sugerirCategoriaReceita } from "@/lib/categorizacao";
 import { ehIntermediario } from "@/lib/pluggy/apelidos";
 import { areaDaVida } from "@/lib/abundancia";
 import { Dialogo } from "@/components/Dialogo";
+import { CampoImposto, ValorImposto } from "@/components/CampoImposto";
 import { Botao } from "@/components/Botao";
 import { useToast } from "@/components/Toast";
 
@@ -49,6 +50,11 @@ export function DarNome({
     gasto ? gasto.categoria : ganho?.categoriaReceita || "Outros"
   );
   const [categoriaManual, setCategoriaManual] = useState(false);
+  // entrada do banco chega "sem imposto" (já caiu na conta); aqui dá pra pôr a taxa
+  const [imposto, setImposto] = useState<ValorImposto>({
+    semImposto: ganho ? ganho.semImposto !== false && ganho.taxaImposto == null : true,
+    taxaImposto: ganho?.taxaImposto ?? null,
+  });
   const [escopo, setEscopo] = useState<"todos" | "este">(maquininha ? "este" : "todos");
   const [salvando, setSalvando] = useState(false);
 
@@ -61,7 +67,10 @@ export function DarNome({
       const r = await fetch("/api/banco/apelido", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ id: item.id, tipo: entrada ? "ganho" : "gasto", descricao, categoria, escopo }),
+        body: JSON.stringify({
+          id: item.id, tipo: entrada ? "ganho" : "gasto", descricao, categoria, escopo,
+          ...(entrada ? { semImposto: imposto.semImposto, taxaImposto: imposto.taxaImposto } : {}),
+        }),
       });
       const corpo = (await r.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -149,6 +158,8 @@ export function DarNome({
                 ))}
           </select>
         </div>
+
+        {entrada && <CampoImposto id={`dar-nome-imposto-${item.id}`} valor={imposto} onChange={setImposto} />}
 
         {item.contraparte && (
           <fieldset className="space-y-1.5">

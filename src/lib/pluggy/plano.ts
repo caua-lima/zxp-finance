@@ -8,6 +8,7 @@ import {
   Parcela,
   diaVencimentoNoMes,
   parcelasRestantesEm,
+  taxaValida,
   valorMinhaParte,
 } from "@/lib/types";
 import { diaISOde } from "@/lib/finance/calculations";
@@ -469,8 +470,11 @@ export function planejarSincronizacao(e: EstadoApp, banco: DadosBanco): Plano {
         dados: {
           tipo: "pontual", mes, descricao, valor,
           categoriaReceita: (apelido?.categoriaReceita || undefined) ?? categoriaDaEntrada(tx, descricao, e.ganhos),
-          // já caiu líquido na conta
-          semImposto: true, recebido: true, recebidoEm: quando, entrouNoSaldo: true, valorRecebido: valor,
+          // já caiu na conta; imposto só se você definiu pra esse pagador (ex.: 4% no salário)
+          ...(apelido?.semImposto === false
+            ? { semImposto: false, taxaImposto: taxaValida(apelido.taxaImposto) }
+            : { semImposto: true }),
+          recebido: true, recebidoEm: quando, entrouNoSaldo: true, valorRecebido: valor,
           idExterno: tx.id, origem: "banco", contraparte, nomeBanco, criadoEm: quando,
         },
       });
