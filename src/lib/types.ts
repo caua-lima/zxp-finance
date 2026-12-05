@@ -212,6 +212,8 @@ export interface Caixinha {
   rendimento?: number;
   /** Id do cofrinho/investimento no banco: o saldo vem de lá a cada sincronização. */
   idExterno?: string;
+  /** Quando o valor foi montado pela soma dos movimentos de reserva dos últimos 12 meses. */
+  reconstruidaEm?: number;
   origem?: "banco";
 }
 

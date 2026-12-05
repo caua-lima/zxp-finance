@@ -12,7 +12,7 @@ import {
   listarTransacoes,
   obterItem,
 } from "./cliente";
-import { planejarSincronizacao, ResumoSincronizacao } from "./plano";
+import { planejarSincronizacao, reservaDaTransacao, ResumoSincronizacao } from "./plano";
 import type { Apelido } from "./apelidos";
 
 /**
@@ -27,6 +27,8 @@ export interface StatusBanco {
   contas: { nome: string; tipo: string; saldo: number; investidoAutomatico: number | null }[];
   resumo: ResumoSincronizacao | null;
   erro: string | null;
+  /** Última leitura dos 12 meses de reservas (uma vez por dia). */
+  historicoReservasEm?: number | null;
 }
 
 const DIA = 86_400_000;
@@ -67,6 +69,7 @@ async function executar(cfg: ConfigPluggy, simular: boolean): Promise<Previa> {
     // ---- app ----
     const ler = async <T,>(colecao: string) =>
       (await listarDocumentos<T>(`${base}/${colecao}`)).map((d) => ({ id: d.id, ...d.dados }) as T & { id: string });
+    const anterior = await obterDocumento<{ historicoReservasEm?: number }>(`${base}/integracoes/banco`).catch(() => null);
     const [prefs, saldo, gastos, ganhos, pagamentos, contasFixas, assinaturas, parcelas, faturas, caixinhas, tratados, apelidos] =
       await Promise.all([
         obterDocumento<{ inicioUso?: string }>(`${base}/preferencias/app`),
@@ -91,6 +94,25 @@ async function executar(cfg: ConfigPluggy, simular: boolean): Promise<Previa> {
     const transacoes: TransacaoPluggy[] = [];
     for (const c of contas) transacoes.push(...(await listarTransacoes(cfg, c.id, de, hoje)));
 
+    // reservas (caixinhas do Mercado Pago): uma vez por dia, lê 12 meses de
+    // movimento pra montar o valor de cada uma — inclusive a que está parada.
+    // Se o banco recusar, segue só com a janela normal.
+    let historicoReservas: TransacaoPluggy[] | undefined;
+    let historicoReservasEm = typeof anterior?.historicoReservasEm === "number" ? anterior.historicoReservasEm : null;
+    if (simular || !historicoReservasEm || agora - historicoReservasEm > DIA) {
+      try {
+        const lidas: TransacaoPluggy[] = [];
+        const desde = diaISOde(agora - 365 * DIA);
+        for (const c of contas.filter((x) => x.type === "BANK")) {
+          lidas.push(...(await listarTransacoes(cfg, c.id, desde, hoje)).filter((t) => reservaDaTransacao(t)));
+        }
+        historicoReservas = lidas;
+        historicoReservasEm = agora;
+      } catch {
+        historicoReservas = undefined;
+      }
+    }
+
     const plano = planejarSincronizacao(
       {
         inicioUso,
@@ -99,7 +121,7 @@ async function executar(cfg: ConfigPluggy, simular: boolean): Promise<Previa> {
         processados: new Set(tratados.map((t) => t.id)),
         apelidos: new Map(apelidos.map((a) => [a.id, a])),
       },
-      { lidoEm, contas, transacoes, investimentos }
+      { lidoEm, contas, transacoes, investimentos, historicoReservas }
     );
 
     const escritas: Escrita[] = plano.escritas.map((e) => ({
@@ -125,6 +147,7 @@ async function executar(cfg: ConfigPluggy, simular: boolean): Promise<Previa> {
       })),
       resumo: plano.resumo,
       erro: null,
+      historicoReservasEm,
     };
     if (!simular) {
       await gravarJuntas([{ caminho: `${base}/integracoes/banco`, dados: status as unknown as Record<string, unknown> }]);

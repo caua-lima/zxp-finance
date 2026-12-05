@@ -1,4 +1,5 @@
 import { Escrita, gravarJuntas, listarDocumentos, obterDocumento } from "@/lib/firestoreRest";
+import { chaveApelido } from "./apelidos";
 
 export interface PedidoDeNome {
   colecao: "gastos" | "ganhos";
@@ -17,6 +18,7 @@ export type ResultadoDeNome =
  * - "este": muda só esse lançamento;
  * - "todos": muda todos os lançamentos pro mesmo destinatário (mesmo
  *   CPF/CNPJ) e grava o apelido — os próximos já chegam com esse nome.
+ *   Vale igual pra entrada: quem te paga ("ZXP Solutions" → "Salário").
  * Mês fechado não é mexido. Fica registrado na trilha de auditoria.
  */
 export async function darNome(uid: string, pedido: PedidoDeNome): Promise<ResultadoDeNome> {
@@ -58,7 +60,7 @@ export async function darNome(uid: string, pedido: PedidoDeNome): Promise<Result
       escritas.push({ caminho: `${base}/${colecao}/${d.id}`, dados: mudanca, campos: Object.keys(mudanca) });
     }
     escritas.push({
-      caminho: `${base}/apelidos/${contraparte}`,
+      caminho: `${base}/apelidos/${chaveApelido(contraparte, colecao === "ganhos" ? "ganho" : "gasto")}`,
       dados: {
         descricao,
         ...(categoria ? { [campoCategoria]: categoria } : {}),

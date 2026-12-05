@@ -327,6 +327,81 @@ describe("nome que você deu vale pras próximas vezes (apelido)", async () => {
   });
 });
 
+describe("nome que você dá a quem te paga (entrada)", async () => {
+  const { contraparteDa } = await import("./plano");
+  const { chaveApelido } = await import("./apelidos");
+  const cnpj = "61.222.333/0001-44";
+  const recebido = (id: string, valor: number, dia: string) =>
+    tx(id, valor, dia, "Pix recebido ZXP SOLUTIONS LTDA", {
+      paymentData: { payer: { documentNumber: { type: "CNPJ", value: cnpj } } },
+    } as Partial<TransacaoPluggy>);
+  const enviado = (id: string, valor: number, dia: string) =>
+    tx(id, -valor, dia, "Pix enviado ZXP SOLUTIONS LTDA", {
+      paymentData: { receiver: { documentNumber: { type: "CNPJ", value: cnpj } } },
+    } as Partial<TransacaoPluggy>);
+  const chave = () => contraparteDa(recebido("a", 1, "2026-11-08"), "x");
+  const salario = () =>
+    new Map([[chaveApelido(chave(), "ganho"), { descricao: "Salário", categoriaReceita: "Salário", atualizadoEm: 1 }]]);
+
+  test("ZXP Solutions → Salário: o próximo pagamento já entra como Salário, na categoria Salário", () => {
+    const p = planejarSincronizacao(vazio({ apelidos: salario() }), banco([recebido("b", 5000, "2026-11-09")]));
+    const g = escrita(p, "ganhos/")[0].dados as unknown as Ganho;
+    assert.deepEqual([g.descricao, g.categoriaReceita, g.nomeBanco], ["Salário", "Salário", "Zxp Solutions"]);
+  });
+
+  test("o nome da entrada não renomeia um Pix que você manda pra mesma empresa", () => {
+    const p = planejarSincronizacao(vazio({ apelidos: salario() }), banco([enviado("c", 50, "2026-11-09")]));
+    assert.equal((escrita(p, "gastos/")[0].dados as unknown as Gasto).descricao, "Zxp Solutions");
+  });
+});
+
+describe("caixinhas do Mercado Pago pelo histórico de 12 meses", async () => {
+  const { idCaixinhaDaReserva } = await import("./plano");
+  const historico = [
+    tx("h1", -1000, "2026-01-10", "Dinheiro reservado Viagens"),
+    tx("h2", -500, "2026-03-10", "Dinheiro reservado Viagens"),
+    tx("h3", 200, "2026-06-10", "Dinheiro retirado Viagens"),
+    tx("h4", -0.1, "2026-02-01", "Reserva por gasto Money"),
+    tx("h5", -0.1, "2026-02-02", "Reserva por gastos Money"),
+  ];
+  const caixa = (p: ReturnType<typeof planejarSincronizacao>, nome: string) =>
+    escrita(p, `caixinhas/${idCaixinhaDaReserva(nome)}`)[0]?.dados as Record<string, unknown> | undefined;
+
+  test("reserva parada há meses aparece com o valor real, não só com o que mexeu na janela", () => {
+    const p = planejarSincronizacao(vazio(), banco([], { historicoReservas: historico }));
+    assert.equal(caixa(p, "Viagens")?.saldo, 1300);
+    assert.equal(caixa(p, "Money")?.saldo, 0.2);
+    assert.equal(caixa(p, "Viagens")?.origem, "banco");
+  });
+
+  test("movimento da janela já está no histórico: não soma duas vezes", () => {
+    const novo = tx("n1", -100, "2026-11-08", "Dinheiro reservado Viagens");
+    const p = planejarSincronizacao(vazio(), banco([novo], { historicoReservas: [...historico, novo] }));
+    assert.equal(caixa(p, "Viagens")?.saldo, 1400);
+  });
+
+  test("caixinha do banco montada errado é corrigida pelo histórico", () => {
+    const id = idCaixinhaDaReserva("Viagens");
+    const errada = { id, nome: "Viagens", saldo: 30, porGasto: 0, ativa: true, depositos: 0, criadoEm: 1, atualizadoEm: 0, origem: "banco" as const };
+    const p = planejarSincronizacao(vazio({ caixinhas: [errada] }), banco([], { historicoReservas: historico }));
+    const d = escrita(p, `caixinhas/${id}`)[0];
+    assert.equal((d.dados as { saldo: number }).saldo, 1300);
+    assert.ok(d.campos?.includes("saldo") && !d.campos.includes("nome"));
+  });
+
+  test("valor que você corrigiu à mão não é atropelado pelo histórico", () => {
+    const id = idCaixinhaDaReserva("Viagens");
+    const corrigida = { id, nome: "Viagens", saldo: 5000, porGasto: 0, ativa: true, depositos: 0, criadoEm: 1, atualizadoEm: LIDO - 1000, origem: "banco" as const };
+    const p = planejarSincronizacao(vazio({ caixinhas: [corrigida] }), banco([], { historicoReservas: historico }));
+    assert.equal(escrita(p, `caixinhas/${id}`).length, 0);
+  });
+
+  test("sem histórico (fora da leitura diária), segue somando só o que mexeu", () => {
+    const p = planejarSincronizacao(vazio(), banco([tx("n2", -30, "2026-11-08", "Dinheiro reservado Viagens")]));
+    assert.equal(caixa(p, "Viagens")?.saldo, 30);
+  });
+});
+
 describe("maquininha (instituição de pagamento)", async () => {
   const { ehIntermediario } = await import("./apelidos");
   test("reconhece Cardpay, PagSeguro, Stone e afins; pessoa e loja comum não", () => {

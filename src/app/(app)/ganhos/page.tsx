@@ -17,6 +17,7 @@ import { useToast } from "@/components/Toast";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 import { Botao } from "@/components/Botao";
+import { DarNome } from "@/components/DarNome";
 import { BotaoIcone, AcoesItem } from "@/components/BotaoIcone";
 import { IconEditar, IconExcluir } from "@/components/icons";
 
@@ -347,6 +348,7 @@ function Secao({
               onAlternarAtivo={onAlternarAtivo}
               recebido={estaRecebido(g)}
               onAlternarRecebido={(recebido) => onAlternarRecebido(g, recebido)}
+              mesmoPagador={g.contraparte ? itens.filter((x) => x.contraparte === g.contraparte).length : 1}
             />
           ))}
         </ul>
@@ -363,8 +365,10 @@ function ItemGanho({
   onAlternarAtivo,
   recebido,
   onAlternarRecebido,
+  mesmoPagador,
 }: {
   ganho: Ganho;
+  mesmoPagador: number;
   comAtivo?: boolean;
   onEditar: (
     id: string,
@@ -377,6 +381,7 @@ function ItemGanho({
 }) {
   const [editando, setEditando] = useState(false);
   const [confirmando, setConfirmando] = useState(false);
+  const [dandoNome, setDandoNome] = useState(false);
   const [descricao, setDescricao] = useState(ganho.descricao);
   const [valor, setValor] = useState(ganho.valor);
   const [categoriaReceita, setCategoriaReceita] = useState(ganho.categoriaReceita ?? "");
@@ -477,6 +482,9 @@ function ItemGanho({
             {ganho.categoriaReceita && `${iconeCategoriaReceita(ganho.categoriaReceita)} `}
             {ganho.descricao}
           </p>
+          {ganho.origem === "banco" && ganho.nomeBanco && ganho.nomeBanco !== ganho.descricao && (
+            <span className="block truncate text-xs text-text-faint">🏦 {ganho.nomeBanco}</span>
+          )}
           {ganho.semImposto && (
             <span className="text-xs text-text-faint">sem imposto</span>
           )}
@@ -509,6 +517,17 @@ function ItemGanho({
       >
         {recebido ? "✓ Recebido" : "◌ Previsto — marcar como recebido"}
       </button>
+      {ganho.origem === "banco" && (
+        <button
+          onClick={() => setDandoNome(true)}
+          className="mt-1 ml-2 rounded-full border border-brand/40 bg-brand/10 px-2.5 py-1 text-xs font-semibold text-brand transition-colors hover:border-brand"
+        >
+          Dar nome
+        </button>
+      )}
+      {dandoNome && (
+        <DarNome ganho={ganho} mesmoDestinatario={mesmoPagador} aberto={dandoNome} onFechar={() => setDandoNome(false)} />
+      )}
 
       <ConfirmModal
         aberto={confirmando}

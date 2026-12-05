@@ -9,6 +9,7 @@ import {
   arredondarCentavos,
   contaNoPeriodo,
   Gasto,
+  Ganho,
 } from "@/lib/types";
 import {
   CATEGORIAS_GASTO,
@@ -29,6 +30,7 @@ import { Dialogo } from "@/components/Dialogo";
 import { ComoChegamos } from "@/components/ComoChegamos";
 import { BancoConectado } from "@/components/BancoConectado";
 import { DarNome } from "@/components/DarNome";
+import { iconeCategoriaReceita } from "@/lib/categoriasFinanceiras";
 import {
   saldoConfirmado,
   dataEfetivaDoGasto,
@@ -238,7 +240,7 @@ export default function SaldoPage() {
   const { caixinhas, transferencias } = useCaixinhas();
   const cdi = useCdi();
   const pagamentos = usePagamentos(mesPadrao());
-  const { recebimentosNoSaldo } = useGanhos(mesPadrao());
+  const { recebimentosNoSaldo, pontuais: ganhosDoMes } = useGanhos(mesPadrao());
   const toast = useToast();
   const monthClose = useMonthClose(mesPadrao());
 
@@ -537,6 +539,8 @@ export default function SaldoPage() {
           ))}
         </div>
       )}
+
+      <EntradasDoBanco ganhos={ganhosDoMes} mes={mes} />
 
       {caixinhas.length > 0 && (
         <Link
@@ -1047,6 +1051,64 @@ function ItemGasto({
         }}
         onCancelar={() => setConfirmandoExclusao(false)}
       />
+    </li>
+  );
+}
+
+/**
+ * Entradas que vieram do banco neste mês, com o mesmo "Dar nome" dos gastos:
+ * "ZXP Solutions" vira "Salário" e os próximos pagamentos dela já chegam
+ * assim — sem precisar abrir a aba Ganhos.
+ */
+function EntradasDoBanco({ ganhos, mes }: { ganhos: Ganho[]; mes: string }) {
+  const doBanco = ganhos
+    .filter((g) => g.origem === "banco" && !g.arquivado)
+    .sort((a, b) => (b.recebidoEm ?? b.criadoEm) - (a.recebidoEm ?? a.criadoEm));
+  if (doBanco.length === 0) return null;
+  const total = arredondarCentavos(doBanco.reduce((acc, g) => acc + (g.valorRecebido ?? g.valor), 0));
+  return (
+    <div className="mt-5">
+      <div className="mb-2 flex items-baseline justify-between px-1">
+        <h2 className="text-sm font-medium text-text-muted">
+          Entrou em {formatarMes(mes).split(" ")[0].toLowerCase()}
+        </h2>
+        <span className="num text-sm font-semibold text-positive">{formatarMoeda(total)}</span>
+      </div>
+      <ul className="divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-surface">
+        {doBanco.map((g) => (
+          <ItemEntrada
+            key={g.id}
+            ganho={g}
+            mesmoPagador={g.contraparte ? doBanco.filter((x) => x.contraparte === g.contraparte).length : 1}
+          />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function ItemEntrada({ ganho, mesmoPagador }: { ganho: Ganho; mesmoPagador: number }) {
+  const [dandoNome, setDandoNome] = useState(false);
+  return (
+    <li className="flex items-center gap-3 px-3.5 py-3">
+      <span className="shrink-0 text-base" aria-hidden="true">
+        {iconeCategoriaReceita(ganho.categoriaReceita)}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm">{ganho.descricao}</span>
+        {ganho.nomeBanco && ganho.nomeBanco !== ganho.descricao && (
+          <span className="block truncate text-xs text-text-faint">🏦 {ganho.nomeBanco}</span>
+        )}
+      </span>
+      <span className="num shrink-0 text-sm font-medium text-positive">
+        +{formatarMoeda(ganho.valorRecebido ?? ganho.valor)}
+      </span>
+      <Botao onClick={() => setDandoNome(true)} variante="secundario" tamanho="pequeno">
+        Dar nome
+      </Botao>
+      {dandoNome && (
+        <DarNome ganho={ganho} mesmoDestinatario={mesmoPagador} aberto={dandoNome} onFechar={() => setDandoNome(false)} />
+      )}
     </li>
   );
 }

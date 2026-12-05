@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useAuth } from "@/lib/AuthContext";
-import { Gasto } from "@/lib/types";
+import { Gasto, Ganho } from "@/lib/types";
 import { CATEGORIAS_GASTO } from "@/lib/categoriasGasto";
-import { sugerirCategoria } from "@/lib/categorizacao";
+import { CATEGORIAS_RECEITA, iconeCategoriaReceita } from "@/lib/categoriasFinanceiras";
+import { sugerirCategoria, sugerirCategoriaReceita } from "@/lib/categorizacao";
 import { ehIntermediario } from "@/lib/pluggy/apelidos";
 import { areaDaVida } from "@/lib/abundancia";
 import { Dialogo } from "@/components/Dialogo";
@@ -16,27 +17,37 @@ import { useToast } from "@/components/Toast";
  * (ex.: BEER IGOR), escolhe a categoria e se vale só pra este ou pra este e
  * os próximos do mesmo destinatário. Pagamento por maquininha (Cardpay,
  * PagSeguro...) começa em "só este": vários lugares caem no mesmo CNPJ.
+ *
+ * Funciona igual pra entrada (`ganho`): "ZXP Solutions" vira "Salário", na
+ * categoria Salário, e os próximos pagamentos da mesma empresa já chegam assim.
  */
 export function DarNome({
   gasto,
+  ganho,
   mesmoDestinatario,
-  historico,
+  historico = [],
   aberto,
   onFechar,
 }: {
-  gasto: Gasto;
-  /** Quantos lançamentos (contando este) já foram pro mesmo destinatário. */
+  /** O lançamento a nomear: um gasto OU uma entrada (ganho). */
+  gasto?: Gasto;
+  ganho?: Ganho;
+  /** Quantos lançamentos (contando este) já foram pro mesmo destinatário/pagador. */
   mesmoDestinatario: number;
-  historico: Gasto[];
+  historico?: Gasto[];
   aberto: boolean;
   onFechar: () => void;
 }) {
   const { user } = useAuth();
   const toast = useToast();
-  const nomeBanco = gasto.nomeBanco ?? gasto.descricao;
-  const maquininha = ehIntermediario(nomeBanco);
-  const [nome, setNome] = useState(gasto.descricao === nomeBanco ? "" : gasto.descricao);
-  const [categoria, setCategoria] = useState(gasto.categoria);
+  const entrada = !gasto && !!ganho;
+  const item = (gasto ?? ganho) as Gasto | Ganho;
+  const nomeBanco = item.nomeBanco ?? item.descricao;
+  const maquininha = !entrada && ehIntermediario(nomeBanco);
+  const [nome, setNome] = useState(item.descricao === nomeBanco ? "" : item.descricao);
+  const [categoria, setCategoria] = useState(
+    gasto ? gasto.categoria : ganho?.categoriaReceita || "Outros"
+  );
   const [categoriaManual, setCategoriaManual] = useState(false);
   const [escopo, setEscopo] = useState<"todos" | "este">(maquininha ? "este" : "todos");
   const [salvando, setSalvando] = useState(false);
@@ -50,7 +61,7 @@ export function DarNome({
       const r = await fetch("/api/banco/apelido", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ id: gasto.id, descricao, categoria, escopo }),
+        body: JSON.stringify({ id: item.id, tipo: entrada ? "ganho" : "gasto", descricao, categoria, escopo }),
       });
       const corpo = (await r.json().catch(() => ({}))) as {
         ok?: boolean;
@@ -86,20 +97,25 @@ export function DarNome({
     >
       <div className="space-y-3">
         <div>
-          <label htmlFor={`dar-nome-${gasto.id}`} className="rotulo">
+          <label htmlFor={`dar-nome-${item.id}`} className="rotulo">
             Como você chama isso?
           </label>
           <input
-            id={`dar-nome-${gasto.id}`}
+            id={`dar-nome-${item.id}`}
             autoFocus
             value={nome}
             maxLength={80}
-            placeholder="Ex.: BEER IGOR, Barbearia do Luis, Almoço da firma"
+            placeholder={entrada ? "Ex.: Salário, Comissão da ZXP, Aluguel do apê" : "Ex.: BEER IGOR, Barbearia do Luis, Almoço da firma"}
             onChange={(e) => {
               setNome(e.target.value);
               if (!categoriaManual && e.target.value.trim().length >= 3) {
-                const s = sugerirCategoria(e.target.value, historico);
-                if (s.categoria !== "Outros") setCategoria(s.categoria);
+                if (entrada) {
+                  const r = sugerirCategoriaReceita(e.target.value);
+                  if (r) setCategoria(r);
+                } else {
+                  const s = sugerirCategoria(e.target.value, historico);
+                  if (s.categoria !== "Outros") setCategoria(s.categoria);
+                }
               }
             }}
             className="campo"
@@ -107,12 +123,12 @@ export function DarNome({
         </div>
 
         <div>
-          <label htmlFor={`dar-nome-cat-${gasto.id}`} className="rotulo">
+          <label htmlFor={`dar-nome-cat-${item.id}`} className="rotulo">
             Categoria
             {!categoriaManual && <span className="ml-1 font-normal text-brand">· sugerida pelo nome</span>}
           </label>
           <select
-            id={`dar-nome-cat-${gasto.id}`}
+            id={`dar-nome-cat-${item.id}`}
             value={categoria}
             onChange={(e) => {
               setCategoria(e.target.value);
@@ -120,37 +136,45 @@ export function DarNome({
             }}
             className="campo"
           >
-            {CATEGORIAS_GASTO.map((c) => (
-              <option key={c} value={c}>
-                {areaDaVida(c).icone} {areaDaVida(c).nome}
-              </option>
-            ))}
+            {entrada
+              ? CATEGORIAS_RECEITA.map((c) => (
+                  <option key={c} value={c}>
+                    {iconeCategoriaReceita(c)} {c}
+                  </option>
+                ))
+              : CATEGORIAS_GASTO.map((c) => (
+                  <option key={c} value={c}>
+                    {areaDaVida(c).icone} {areaDaVida(c).nome}
+                  </option>
+                ))}
           </select>
         </div>
 
-        {gasto.contraparte && (
+        {item.contraparte && (
           <fieldset className="space-y-1.5">
             <legend className="rotulo">Vale pra quê?</legend>
             <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-soft/40">
               <input
                 type="radio"
-                name={`escopo-${gasto.id}`}
+                name={`escopo-${item.id}`}
                 checked={escopo === "todos"}
                 onChange={() => setEscopo("todos")}
                 className="mt-0.5 h-4 w-4 accent-brand"
               />
               <span>
-                Este e os próximos pra esse destinatário
+                {entrada ? "Este e os próximos de quem te pagou" : "Este e os próximos pra esse destinatário"}
                 <span className="block text-xs text-text-muted">
                   {outros === 1 ? "Renomeia também o anterior. " : outros > 1 ? `Renomeia também os ${outros} anteriores. ` : ""}
-                  Todo Pix novo pra esse mesmo CPF/CNPJ já chega com esse nome.
+                  {entrada
+                    ? "Todo pagamento novo desse mesmo CPF/CNPJ já entra com esse nome."
+                    : "Todo Pix novo pra esse mesmo CPF/CNPJ já chega com esse nome."}
                 </span>
               </span>
             </label>
             <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-line px-3 py-2.5 text-sm has-[:checked]:border-brand has-[:checked]:bg-brand-soft/40">
               <input
                 type="radio"
-                name={`escopo-${gasto.id}`}
+                name={`escopo-${item.id}`}
                 checked={escopo === "este"}
                 onChange={() => setEscopo("este")}
                 className="mt-0.5 h-4 w-4 accent-brand"

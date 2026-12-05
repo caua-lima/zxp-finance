@@ -368,7 +368,9 @@ function ItemCaixinha({
             {caixinha.origem === "banco"
               ? caixinha.atualizadoEm
                 ? `🏦 reserva do banco · atualiza sozinha${caixinha.rendimento ? ` · já rendeu ${formatarMoeda(caixinha.rendimento)}` : ""}`
-                : "🏦 reserva do banco · confira o valor no app do banco e corrija uma vez"
+                : caixinha.reconstruidaEm
+                  ? "🏦 reserva do banco · somada pelos movimentos dos últimos 12 meses · atualiza sozinha"
+                  : "🏦 reserva do banco · confira o valor no app do banco e corrija uma vez"
               : pctCdi > 0
                 ? `rende ${pctCdi}% do CDI`
                 : "sem rendimento configurado"}

@@ -15,6 +15,14 @@ export interface Apelido {
 }
 
 /**
+ * Chave do apelido. Entrada e saída têm apelidos separados: o nome que você
+ * dá a quem te paga ("ZXP Solutions" → "Salário") não pode renomear um Pix
+ * que você manda pra mesma empresa, e vice-versa.
+ */
+export const chaveApelido = (contraparte: string, tipo: "gasto" | "ganho") =>
+  tipo === "ganho" ? `entrada_${contraparte}` : contraparte;
+
+/**
  * Maquininha / instituição de pagamento: o Pix vai pro CNPJ dela, não da
  * loja (Cardpay, PagSeguro, Stone...). Vários lugares diferentes caem no
  * mesmo CNPJ, então o nome que você der a um não deve valer pros outros

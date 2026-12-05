@@ -16,7 +16,7 @@ import { sugerirCategoria, sugerirCategoriaReceita } from "@/lib/categorizacao";
 import { normalizarTexto } from "@/lib/categoriasGasto";
 import { baixaAte } from "@/lib/parcelasOperacoes";
 import { createHash } from "node:crypto";
-import type { Apelido } from "./apelidos";
+import { chaveApelido, type Apelido } from "./apelidos";
 import type { ContaPluggy, InvestimentoPluggy, TransacaoPluggy } from "./cliente";
 
 /**
@@ -55,6 +55,14 @@ export interface EstadoApp {
   apelidos?: Map<string, Apelido>;
 }
 
+/** A caixinha do app que espelha a reserva: a do banco ou a sua de mesmo nome. */
+function caixinhaDaReserva<C extends Caixinha>(caixinhas: C[], nome: string): C | undefined {
+  return (
+    caixinhas.find((c) => c.id === idCaixinhaDaReserva(nome)) ??
+    caixinhas.find((c) => normalizarTexto(c.nome).trim() === normalizarTexto(nome).trim())
+  );
+}
+
 /** Caixinha que espelha uma reserva do banco ("Money", "Viagens"...). */
 export const idCaixinhaDaReserva = (nome: string) =>
   `banco_res_${normalizarTexto(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "reserva"}`;
@@ -65,6 +73,12 @@ export interface DadosBanco {
   contas: ContaPluggy[];
   transacoes: TransacaoPluggy[];
   investimentos: InvestimentoPluggy[];
+  /**
+   * Movimentos de reserva dos últimos 12 meses (lidos uma vez por dia).
+   * Com eles, cada reserva do Mercado Pago vira caixinha com o valor real,
+   * mesmo a que está parada há meses — não só com o que mexeu na janela.
+   */
+  historicoReservas?: TransacaoPluggy[];
 }
 
 export interface EscritaRelativa {
@@ -324,6 +338,32 @@ export function planejarSincronizacao(e: EstadoApp, banco: DadosBanco): Plano {
   const parcelasAtualizadas = new Map<string, Parcela>();
   let pendentes = 0;
 
+  // ---- reservas montadas pelo histórico de 12 meses ----
+  // caixinha do banco que você nunca corrigiu passa a ter o valor exato da
+  // soma do histórico (inclui os movimentos desta rodada, que então não somam de novo)
+  const reconstruidas = new Map<string, { nome: string; saldo: number; existe: boolean }>();
+  if (banco.historicoReservas) {
+    const somas = new Map<string, { nome: string; saldo: number }>();
+    for (const tx of banco.historicoReservas) {
+      if (tx.status === "PENDING" || Date.parse(tx.date) > ref) continue;
+      const conta = tipoDaConta.get(tx.accountId);
+      if (!conta || conta.type !== "BANK") continue;
+      const r = reservaDaTransacao(tx);
+      if (!r) continue;
+      const chave = normalizarTexto(r.nome).trim();
+      const atual = somas.get(chave) ?? { nome: r.nome, saldo: 0 };
+      atual.saldo += r.direcao === "guardar" ? Math.abs(tx.amount) : -Math.abs(tx.amount);
+      somas.set(chave, atual);
+    }
+    for (const { nome, saldo } of somas.values()) {
+      const caixinha = caixinhaDaReserva(e.caixinhas, nome);
+      // a sua (do app) ligada pelo nome, ou uma que você já corrigiu: só soma o que vier
+      if (caixinha && (caixinha.origem !== "banco" || (caixinha.atualizadoEm ?? 0) > 0)) continue;
+      const id = caixinha?.id ?? idCaixinhaDaReserva(nome);
+      reconstruidas.set(id, { nome, saldo: Math.max(0, Math.round(saldo * 100) / 100), existe: !!caixinha });
+    }
+  }
+
   // nomes que você deu ("este e os próximos"), gravados em apelidos/{contraparte}
   const apelidos = e.apelidos ?? new Map<string, Apelido>();
   const ordenadas = [...banco.transacoes].sort((a, b) => a.date.localeCompare(b.date));
@@ -363,12 +403,11 @@ export function planejarSincronizacao(e: EstadoApp, banco: DadosBanco): Plano {
     const reserva = reservaDaTransacao(tx);
     if (reserva) {
       // a caixinha de mesmo nome que você já tinha no app vira o espelho da reserva
-      const caixinha =
-        e.caixinhas.find((c) => c.id === idCaixinhaDaReserva(reserva.nome)) ??
-        e.caixinhas.find((c) => normalizarTexto(c.nome).trim() === normalizarTexto(reserva.nome).trim());
+      const caixinha = caixinhaDaReserva(e.caixinhas, reserva.nome);
       const id = caixinha?.id ?? idCaixinhaDaReserva(reserva.nome);
-      // depois de você corrigir o valor da caixinha, só conta o que veio depois
-      if (!caixinha || ms > (caixinha.atualizadoEm ?? 0)) {
+      // depois de você corrigir o valor da caixinha, só conta o que veio depois;
+      // montada pelo histórico, o movimento já está dentro do valor
+      if (!reconstruidas.has(id) && (!caixinha || ms > (caixinha.atualizadoEm ?? 0))) {
         const r = reservas.get(id) ?? { nome: reserva.nome, delta: 0 };
         r.delta += reserva.direcao === "guardar" ? valor : -valor;
         reservas.set(id, r);
@@ -386,8 +425,11 @@ export function planejarSincronizacao(e: EstadoApp, banco: DadosBanco): Plano {
     const saida = cartao ? tx.amount > 0 : tx.amount < 0;
     const nomeBanco = descricaoLimpa(tx);
     const contraparte = contraparteDa(tx, nomeBanco);
-    const apelido = apelidos.get(contraparte);
-    // o nome que você deu pra essa pessoa/empresa vale nas próximas vezes
+    // o nome que você deu pra essa pessoa/empresa vale nas próximas vezes;
+    // entrada tem o próprio apelido (quem te paga), com o de saída como reserva
+    const apelido = saida
+      ? apelidos.get(chaveApelido(contraparte, "gasto"))
+      : apelidos.get(chaveApelido(contraparte, "ganho")) ?? apelidos.get(contraparte);
     const descricao = apelido?.descricao ?? nomeBanco;
 
     if (cartao && !saida) {
@@ -547,6 +589,26 @@ export function planejarSincronizacao(e: EstadoApp, banco: DadosBanco): Plano {
 
   // ---- reservas do banco → caixinhas, atualizadas a cada movimento ----
   let caixinhas = 0;
+  for (const [id, r] of reconstruidas) {
+    caixinhas++;
+    const atual = e.caixinhas.find((c) => c.id === id);
+    if (r.existe && atual) {
+      if (Math.round(atual.saldo * 100) === Math.round(r.saldo * 100) && atual.reconstruidaEm) continue;
+      escritas.push({
+        caminho: `caixinhas/${id}`,
+        dados: { saldo: r.saldo, sincronizadoEm: ref, reconstruidaEm: ref, porGasto: 0, origem: "banco", reserva: r.nome },
+        campos: ["saldo", "sincronizadoEm", "reconstruidaEm", "porGasto", "origem", "reserva"],
+      });
+    } else {
+      escritas.push({
+        caminho: `caixinhas/${id}`,
+        dados: {
+          nome: r.nome, saldo: r.saldo, porGasto: 0, meta: null, ativa: true, depositos: 0, criadoEm: ref,
+          atualizadoEm: 0, sincronizadoEm: ref, reconstruidaEm: ref, origem: "banco", reserva: r.nome,
+        },
+      });
+    }
+  }
   for (const [id, r] of reservas) {
     const atual = e.caixinhas.find((c) => c.id === id);
     caixinhas++;
