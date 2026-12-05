@@ -15,6 +15,8 @@ import { SkeletonHome } from "@/components/Skeleton";
 import { PageHeader } from "@/components/PageHeader";
 import { fraseDoDia } from "@/lib/abundancia";
 import { previsaoDoMes } from "@/lib/finance/previsao";
+import { CenaViceCity } from "@/components/CenaViceCity";
+import { Metrica } from "@/components/Metrica";
 
 const HREF_COMPROMISSO: Record<LinhaCompromisso["chave"], string> = {
   contas: "/contas",
@@ -67,54 +69,71 @@ export default function DashboardPage() {
         <>
           {onboardingPendente && <Onboarding passos={passos} compacto />}
           {/* herói — o número do dia a dia, com atalho pra tela onde ele mora */}
-          <Link href="/saldo" className="card-heroi block p-6 transition-transform duration-200 hover:-translate-y-px md:p-7">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
-                Saldo na conta agora
+          <Link
+            href="/saldo"
+            className="card-heroi block p-6 transition-transform duration-200 hover:-translate-y-px md:p-8"
+          >
+            <CenaViceCity className="absolute inset-x-0 bottom-0 h-28 w-full opacity-40 md:h-36" />
+            <div className="relative">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">Na conta agora</p>
+                <span className="text-xs font-semibold text-brand">Ver saldo →</span>
+              </div>
+              <p
+                className={`num mt-3 text-[2.75rem] font-bold leading-none tracking-tight md:text-6xl ${
+                  dash.saldoDisponivel === null
+                    ? "text-text-faint"
+                    : dash.saldoDisponivel < 0
+                    ? "text-negative"
+                    : "texto-sunset"
+                }`}
+              >
+                {dash.saldoDisponivel === null ? "—" : formatarMoeda(dash.saldoDisponivel)}
               </p>
-              <span className="text-xs font-semibold text-brand">Ver saldo →</span>
+              <p className="mt-2 text-xs text-text-muted">
+                {dash.saldoDisponivel === null
+                  ? "Informe o saldo do banco pra começar."
+                  : "Saldo confirmado: o último saldo do banco, com o que entrou e saiu depois."}
+              </p>
+              <p className="mt-6 inline-flex flex-wrap items-baseline gap-x-2 rounded-xl bg-bg/70 px-3 py-2 text-xs text-text-muted backdrop-blur">
+                {previsao.fimDoMesPrevisto !== null ? "Fim do mês (previsto)" : "Resultado previsto"}
+                <span className={`num text-sm font-bold ${numeroPrevisto >= 0 ? "text-positive" : "text-negative"}`}>
+                  {formatarMoeda(numeroPrevisto)}
+                </span>
+              </p>
             </div>
-            <p
-              className={`num mt-3 text-[2.75rem] font-bold leading-none tracking-tight md:text-5xl ${
-                dash.saldoDisponivel === null
-                  ? "text-text-faint"
-                  : dash.saldoDisponivel < 0
-                  ? "text-negative"
-                  : "texto-sunset"
-              }`}
-            >
-              {dash.saldoDisponivel === null ? "—" : formatarMoeda(dash.saldoDisponivel)}
-            </p>
-            <p className="mt-3 text-xs text-text-muted">
-              Fim do mês previsto:{" "}
-              <span className={`num font-semibold ${numeroPrevisto >= 0 ? "text-positive" : "text-negative"}`}>
-                {formatarMoeda(numeroPrevisto)}
-              </span>
-            </p>
           </Link>
 
-          {/* o mês: o que ainda vai entrar, o que falta pagar e a previsão — tudo estimativa */}
-          <div className="grid grid-cols-3 gap-2">
-            <Numero titulo="Vai entrar" valor={dash.entradasPendentes} cor="text-positive" />
-            <Numero titulo="Falta pagar" valor={dash.compromissosPendentes} cor="text-gold" />
-            <Numero
-              titulo={previsao.fimDoMesPrevisto !== null ? "Fim do mês (previsto)" : "Resultado previsto"}
-              valor={numeroPrevisto}
-              cor={numeroPrevisto >= 0 ? "text-text" : "text-negative"}
+          {/* o mês: o que ainda vai entrar e o que falta pagar — tudo estimativa */}
+          <div className="grid grid-cols-2 gap-3">
+            <Metrica
+              rotulo="Vai entrar"
+              icone="↓"
+              valor={formatarMoeda(dash.entradasPendentes)}
+              tom="entrada"
+              ajuda="Recebimentos do mês ainda não confirmados."
+            />
+            <Metrica
+              rotulo="Falta pagar"
+              icone="↑"
+              valor={formatarMoeda(dash.compromissosPendentes)}
+              tom="saida"
+              ajuda="Contas, parcelas e faturas em aberto."
             />
           </div>
           <p className="-mt-2 px-1 text-xs text-text-faint">
             Previsto = {previsao.formula}. Só vira dinheiro quando entra ou sai de verdade.
           </p>
 
-          <QuantoPagar mes={mes} compromissos={dash.compromissos} />
-
-          <Entradas mes={mes} entradas={entradasDoMes} />
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+            <QuantoPagar mes={mes} compromissos={dash.compromissos} />
+            <Entradas mes={mes} entradas={entradasDoMes} />
+          </div>
 
           {/* boa notícia: parcela terminando é dinheiro que volta todo mês */}
           {dash.liberando.totalMensal > 0 && (
             <div className="rounded-2xl border border-positive/25 bg-positive-soft/40 p-4">
-              <p className="text-sm font-semibold text-positive">
+              <p className="num text-sm font-semibold text-positive">
                 +{formatarMoeda(dash.liberando.totalMensal)} por mês a partir do mês que vem
               </p>
               <p className="mt-1 text-xs text-text-muted">
@@ -129,14 +148,14 @@ export default function DashboardPage() {
 
           {dash.alertas.length > 0 && (
             <div>
-              <h2 className="mb-2 text-sm font-medium text-text-muted">Precisa de atenção</h2>
+              <h2 className="mb-2 px-1 text-base">⚠ Precisa de atenção</h2>
               <FinanceActionCenter alertas={dash.alertas} />
             </div>
           )}
 
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-sm font-medium text-text-muted">Próximos vencimentos</h2>
+              <h2 className="text-base">Próximos vencimentos</h2>
               <Link href="/checklist" className="inline-flex min-h-[44px] items-center px-2 -mx-2 text-xs text-brand hover:text-brand-dark">
                 Marcar pagas
               </Link>
@@ -144,19 +163,12 @@ export default function DashboardPage() {
             <UpcomingList itens={dash.proximosVencimentos} hojeISO={hojeISO()} />
           </div>
 
-          <CashFlowChart pontos={dash.fluxoDiario} entries={dash.entries} />
-          <CategoryDonut grupos={dash.distribuicaoGastos} />
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+            <CashFlowChart pontos={dash.fluxoDiario} entries={dash.entries} />
+            <CategoryDonut grupos={dash.distribuicaoGastos} />
+          </div>
         </>
       )}
-    </div>
-  );
-}
-
-function Numero({ titulo, valor, cor }: { titulo: string; valor: number; cor: string }) {
-  return (
-    <div className="rounded-2xl border border-line bg-surface px-3 py-3.5">
-      <p className="text-xs leading-tight text-text-muted">{titulo}</p>
-      <p className={`num mt-1.5 text-sm font-bold leading-tight sm:text-base ${cor}`}>{formatarMoeda(valor)}</p>
     </div>
   );
 }
@@ -192,14 +204,14 @@ function QuantoPagar({
   return (
     <div className="rounded-2xl border border-line bg-surface p-5">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold">Contas do mês</h2>
+        <h2 className="text-base">Contas do mês</h2>
         <span className="num text-lg font-bold text-gold">{formatarMoeda(compromissos.total)}</span>
       </div>
 
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
         <div className="h-full rounded-full bg-positive shadow-[0_0_12px_rgba(0,240,255,0.6)]" style={{ width: `${progresso}%` }} />
       </div>
-      <p className="mt-1 text-xs text-text-faint">
+      <p className="num mt-1 text-xs text-text-faint">
         {formatarMoeda(compromissos.pago)} pago · falta {formatarMoeda(compromissos.falta)}
       </p>
 
@@ -244,7 +256,7 @@ function Entradas({ mes, entradas }: { mes: string; entradas: FinancialEntry[] }
   const mesCurto = formatarMes(mes).split(" ")[0].toLowerCase();
   return (
     <div className="rounded-2xl border border-line bg-surface p-5">
-      <h2 className="text-sm font-semibold">Entradas de {mesCurto}</h2>
+      <h2 className="text-base">Entradas de {mesCurto}</h2>
       <ul className="mt-2 divide-y divide-line-soft">
         {entradas.map((e) => {
           const recebido = isEntryPaid(e);

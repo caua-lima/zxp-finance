@@ -67,56 +67,10 @@ export default function NotificacoesPage() {
       <PageHeader titulo="Notificações" descricao="Seus avisos, este aparelho e o que você quer receber" />
       <ErroBanner mensagem={central.erro || preferencias.erro || push.erro} />
 
-      {/* este aparelho */}
-      <section className="rounded-2xl border border-line bg-surface p-4" aria-labelledby="aparelho-titulo">
-        <h2 id="aparelho-titulo" className="text-sm font-semibold">
-          Este aparelho
-        </h2>
-        <p
-          className={`mt-1 text-sm font-medium ${
-            push.estado === "vinculado" ? "text-positive" : push.estado === "erro" ? "text-negative" : "text-text"
-          }`}
-          role="status"
-        >
-          {estado.titulo}
-        </p>
-        <p className="mt-0.5 text-xs text-text-muted">{estado.detalhe}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {(push.estado === "desligado" || push.estado === "erro") && (
-            <Botao onClick={push.ativar} tamanho="pequeno">
-              Ativar notificações
-            </Botao>
-          )}
-          {push.estado === "vinculado" && (
-            <>
-              <Botao
-                onClick={async () => {
-                  setTestando(true);
-                  setResultadoTeste(await push.testar());
-                  setTestando(false);
-                }}
-                disabled={testando}
-                tamanho="pequeno"
-              >
-                {testando ? "Enviando..." : "Testar este aparelho"}
-              </Botao>
-              <Botao onClick={push.desativar} variante="secundario" tamanho="pequeno">
-                Desligar aqui
-              </Botao>
-            </>
-          )}
-        </div>
-        {resultadoTeste && (
-          <p className="mt-2 text-xs text-text-muted" role="status">
-            {resultadoTeste}
-          </p>
-        )}
-      </section>
-
       {/* central */}
       <section aria-labelledby="central-titulo">
         <div className="mb-2 flex items-center justify-between px-1">
-          <h2 id="central-titulo" className="text-sm font-medium text-text-muted">
+          <h2 id="central-titulo" className="text-base">
             Avisos {central.naoLidas > 0 && `· ${central.naoLidas} não lido${central.naoLidas === 1 ? "" : "s"}`}
           </h2>
           {central.naoLidas > 0 && (
@@ -164,6 +118,52 @@ export default function NotificacoesPage() {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      {/* este aparelho */}
+      <section className="rounded-2xl border border-line bg-surface p-4" aria-labelledby="aparelho-titulo">
+        <h2 id="aparelho-titulo" className="text-sm font-semibold">
+          Este aparelho
+        </h2>
+        <p
+          className={`mt-1 text-sm font-medium ${
+            push.estado === "vinculado" ? "text-positive" : push.estado === "erro" ? "text-negative" : "text-text"
+          }`}
+          role="status"
+        >
+          {estado.titulo}
+        </p>
+        <p className="mt-0.5 text-xs text-text-muted">{estado.detalhe}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {(push.estado === "desligado" || push.estado === "erro") && (
+            <Botao onClick={push.ativar} tamanho="pequeno">
+              Ativar notificações
+            </Botao>
+          )}
+          {push.estado === "vinculado" && (
+            <>
+              <Botao
+                onClick={async () => {
+                  setTestando(true);
+                  setResultadoTeste(await push.testar());
+                  setTestando(false);
+                }}
+                disabled={testando}
+                tamanho="pequeno"
+              >
+                {testando ? "Enviando..." : "Testar este aparelho"}
+              </Botao>
+              <Botao onClick={push.desativar} variante="secundario" tamanho="pequeno">
+                Desligar aqui
+              </Botao>
+            </>
+          )}
+        </div>
+        {resultadoTeste && (
+          <p className="mt-2 text-xs text-text-muted" role="status">
+            {resultadoTeste}
+          </p>
         )}
       </section>
 

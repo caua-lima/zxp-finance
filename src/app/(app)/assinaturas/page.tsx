@@ -140,7 +140,7 @@ export default function AssinaturasPage() {
           <span className="text-sm text-text-muted">
             Total ativo mensal (fora da fatura)
           </span>
-          <span className="text-lg font-semibold text-gold">
+          <span className="num text-lg font-semibold text-gold">
             {formatarMoeda(total)}
           </span>
         </div>
@@ -148,7 +148,7 @@ export default function AssinaturasPage() {
           <span className="text-sm text-text-muted">
             Já incluso em fatura do cartão
           </span>
-          <span className="text-sm font-medium text-text-faint">
+          <span className="num text-sm font-medium text-text-faint">
             {formatarMoeda(totalNaFatura)}
           </span>
         </div>
@@ -156,7 +156,7 @@ export default function AssinaturasPage() {
           <span className="text-sm text-text-muted">
             Total real em assinaturas
           </span>
-          <span className="text-sm font-semibold text-text">
+          <span className="num text-sm font-semibold text-text">
             {formatarMoeda(totalGeral)}
           </span>
         </div>
@@ -177,7 +177,7 @@ export default function AssinaturasPage() {
                 <h2 className="text-sm font-medium text-text-muted">
                   💳 {grupoCartao}
                 </h2>
-                <span className="text-xs text-text-faint">
+                <span className="num text-xs text-text-faint">
                   {formatarMoeda(
                     itens
                       .filter((a) => a.ativa)
@@ -360,7 +360,7 @@ function ItemAssinatura({
           </span>
         </span>
         <span
-          className={`shrink-0 text-sm font-medium ${
+          className={`num shrink-0 text-sm font-medium ${
             assinatura.naFatura ? "text-text-faint" : "text-gold"
           }`}
         >

@@ -73,7 +73,7 @@ export function CategoryDonut({ grupos }: { grupos: GrupoPorCategoria[] }) {
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: f.cor }} />
                 <span className="truncate capitalize text-text-muted">{f.nome}</span>
               </span>
-              <span className="shrink-0 tabular-nums text-text">
+              <span className="num shrink-0 tabular-nums text-text">
                 {formatarMoeda(f.valor)}
                 <span className="ml-1 text-text-faint">
                   {((f.valor / total) * 100).toFixed(0)}%

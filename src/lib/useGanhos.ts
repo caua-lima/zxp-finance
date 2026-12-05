@@ -357,6 +357,8 @@ export function useGanhos(mes: string) {
   return {
     recebimentosNoSaldo,
     recorrentes,
+    /** Recorrentes que valem no mês escolhido (mesma regra do total). */
+    recorrentesNoMes,
     pontuais,
     orfaos,
     loading,

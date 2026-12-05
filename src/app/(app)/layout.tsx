@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
 import { Nav } from "@/components/Nav";
 import { ToastProvider } from "@/components/Toast";
@@ -17,6 +17,10 @@ export default function AppLayout({
 }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  // painéis (Início, Relatório) usam mais largura no desktop; telas de
+  // lista e formulário mantêm a largura de leitura confortável
+  const largo = pathname === "/" || pathname === "/dre";
   const { versao } = useConfigApp();
   const acesso = useAcesso();
 
@@ -47,7 +51,7 @@ export default function AppLayout({
           {/* key pelo uid: trocar de conta remonta todas as telas, sem sobrar
               lista, erro ou carregamento da conta anterior (auditoria U06) */}
           <SemConexao />
-          <div key={`${user.uid}:${versao}`} className="max-w-3xl mx-auto">
+          <div key={`${user.uid}:${versao}`} className={`mx-auto ${largo ? "max-w-5xl" : "max-w-3xl"}`}>
             {children}
           </div>
         </main>

@@ -19,6 +19,7 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { SkeletonLista } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
 import { PageHeader } from "@/components/PageHeader";
+import { CenaViceCity } from "@/components/CenaViceCity";
 import { Botao } from "@/components/Botao";
 import { BotaoIcone, AcoesItem } from "@/components/BotaoIcone";
 import { IconEditar, IconExcluir } from "@/components/icons";
@@ -86,14 +87,16 @@ export default function CaixinhasPage() {
       <ErroBanner mensagem={erro} />
 
       {/* o que você abre essa tela pra ver: quanto já juntou e quanto rendeu */}
-      <div className="mb-4 rounded-2xl border border-brand/25 bg-surface-elevated p-4">
-        <p className="text-xs font-medium uppercase tracking-[0.1em] text-text-faint">
-          Total guardado
+      <section className="card-heroi mb-4 p-5 md:p-6" aria-labelledby="caixinhas-total">
+        <CenaViceCity className="absolute inset-x-0 bottom-0 h-24 w-full opacity-30" />
+        <div className="relative">
+        <p id="caixinhas-total" className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+          Total guardado · dinheiro de verdade
         </p>
-        <p className="mt-0.5 text-3xl font-bold tracking-tight text-positive">
+        <p className="num mt-2 text-[2.5rem] font-bold leading-none tracking-tight text-positive md:text-5xl">
           {formatarMoeda(guardado)}
         </p>
-        <div className="mt-3 space-y-1 border-t border-line-soft pt-3 text-xs text-text-muted">
+        <div className="mt-4 space-y-1 rounded-xl bg-bg/70 px-3 py-2.5 text-xs text-text-muted backdrop-blur">
           <p role="status">
             {cdi.status === "erro" ? (
               <>
@@ -104,7 +107,7 @@ export default function CaixinhasPage() {
               </>
             ) : cdi.info ? (
               <>
-                Rendimento estimado:{" "}
+                📈 Rendimento estimado (não soma ao guardado):{" "}
                 <strong className="text-text">~{formatarMoeda(estimativaMensal)}/mês</strong>{" "}
                 <span className="text-text-muted">
                   (CDI de {cdi.info.data.split("-").reverse().join("/")}, ~
@@ -121,7 +124,8 @@ export default function CaixinhasPage() {
             </p>
           )}
         </div>
-      </div>
+        </div>
+      </section>
 
       {formularioAberto ? (
         <form
@@ -386,7 +390,7 @@ function ItemCaixinha({
           </p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-lg font-semibold text-positive">
+          <p className="num text-lg font-semibold text-positive">
             {formatarMoeda(caixinha.saldo)}
           </p>
         </div>

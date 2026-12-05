@@ -226,7 +226,7 @@ export default function ChatPage() {
             return (
               <div key={m.id} className="rounded-2xl border border-line bg-surface p-4">
                 <p className="text-xs text-text-faint">Entendi assim:</p>
-                <p className="mt-1 text-2xl font-bold text-gold">
+                <p className="num mt-1 text-2xl font-bold text-gold">
                   {formatarMoeda(m.valor)}
                 </p>
                 <p className="text-sm text-text">{m.descricao}</p>

@@ -102,12 +102,12 @@ export default function FaturaPage() {
       <div className="mb-4 rounded-2xl border border-line bg-surface p-4">
         <div className="flex items-center justify-between">
           <span className="text-sm text-text-muted">Faturas lançadas</span>
-          <span className="text-lg font-semibold text-gold">{formatarMoeda(total)}</span>
+          <span className="num text-lg font-semibold text-gold">{formatarMoeda(total)}</span>
         </div>
         {totalPrevisto > 0 && (
           <div className="mt-2 flex items-center justify-between border-t border-line-soft pt-2">
             <span className="text-xs text-text-faint">+ previstas (ainda não lançadas)</span>
-            <span className="text-sm font-medium text-text-muted">
+            <span className="num text-sm font-medium text-text-muted">
               {formatarMoeda(totalPrevisto)}
             </span>
           </div>
@@ -286,7 +286,7 @@ function ItemFatura({
         <div className="mt-2 rounded-xl bg-surface-2/60 px-3 py-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs text-text-muted">
-              Prevista: <strong className="text-text">{formatarMoeda(prevista.total)}</strong>
+              Prevista: <strong className="num text-text">{formatarMoeda(prevista.total)}</strong>
             </span>
             <button
               onClick={() => setValor(prevista.total)}

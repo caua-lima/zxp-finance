@@ -374,40 +374,43 @@ export default function SaldoPage() {
     <div>
       <PageHeader titulo="Saldo e qualidade de vida" />
       <ErroBanner mensagem={erro || voz.erro} />
-      <BancoConectado />
 
       {loading ? (
         <SkeletonLista linhas={3} />
       ) : saldo === null ? (
         <PrimeiroSaldo onSalvar={(valor) => atualizar(valor, null)} />
       ) : (
-        <div className="mb-3 rounded-2xl border border-brand/25 bg-surface-elevated p-4">
+        <div className="card-heroi mb-3 p-5 md:p-6">
           {/* saldo na conta */}
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-xs font-medium uppercase tracking-[0.1em] text-text-faint">
-                Na conta agora
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+                Na conta agora · confirmado
               </p>
               <p
-                className={`mt-0.5 text-2xl font-bold tracking-tight ${
-                  saldoAtual !== null && saldoAtual < 0 ? "text-negative" : "text-text"
+                className={`num mt-2 text-[2.5rem] font-bold leading-none tracking-tight md:text-5xl ${
+                  saldoAtual !== null && saldoAtual < 0 ? "text-negative" : "texto-sunset"
                 }`}
               >
                 {formatarMoeda(saldoAtual ?? 0)}
               </p>
-              <p className="mt-0.5 text-xs text-text-faint">
-                atualizado{" "}
-                {new Date(saldo.atualizadoEm).toLocaleDateString("pt-BR", {
-                  day: "2-digit",
-                  month: "2-digit",
-                })}
-                {rendimentoEstimado > 0 && (
-                  <span>
-                    {" "}
-                    · rende ~{formatarMoeda(rendimentoEstimado)}/mês (estimativa)
-                  </span>
-                )}
+              <p className="mt-2 text-xs text-text-muted">
+                Referência de{" "}
+                <span className="num">
+                  {new Date(saldo.atualizadoEm).toLocaleString("pt-BR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+                , com o que entrou e saiu depois.
               </p>
+              {rendimentoEstimado > 0 && (
+                <p className="mt-1 text-xs text-text-faint">
+                  📈 Estimativa (não soma ao saldo): rende ~<span className="num">{formatarMoeda(rendimentoEstimado)}</span>/mês
+                </p>
+              )}
             </div>
             <Botao onClick={() => setAtualizandoSaldo(true)} variante="secundario" tamanho="pequeno">
               Reajustar
@@ -427,11 +430,13 @@ export default function SaldoPage() {
             <p className="text-sm italic leading-relaxed text-brand">“{fraseDoDia(hoje)}”</p>
             <p className="mt-2 text-xs text-text-muted">
               Investido em qualidade de vida em {formatarMes(mes).split(" ")[0].toLowerCase()}:{" "}
-              <span className="font-semibold text-text">{formatarMoeda(totalDoMes)}</span>
+              <span className="num font-semibold text-text">{formatarMoeda(totalDoMes)}</span>
             </p>
           </div>
         </div>
       )}
+
+      <BancoConectado />
 
       {/* registrar — a ação mais frequente, logo abaixo do número */}
       <form onSubmit={handleSubmit} className="mb-4 rounded-2xl border border-line bg-surface p-3">
@@ -500,7 +505,7 @@ export default function SaldoPage() {
         <h2 className="text-sm font-medium text-text-muted">
           Investido em você em {formatarMes(mes).split(" ")[0].toLowerCase()}
         </h2>
-        <span className="text-sm font-semibold text-gold">{formatarMoeda(totalDoMes)}</span>
+        <span className="num text-sm font-semibold text-gold">{formatarMoeda(totalDoMes)}</span>
       </div>
 
       {loading ? (
@@ -548,7 +553,7 @@ export default function SaldoPage() {
           className="mt-4 flex items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3 text-sm active:bg-surface-2"
         >
           <span className="text-text-muted">🐷 Guardado nas caixinhas</span>
-          <span className="font-medium text-positive">{formatarMoeda(totalGuardado(caixinhas))}</span>
+          <span className="num font-medium text-positive">{formatarMoeda(totalGuardado(caixinhas))}</span>
         </Link>
       )}
 
@@ -652,7 +657,7 @@ function AtualizarSaldo({
     >
       <p className="mb-3 flex justify-between rounded-xl bg-surface-2/60 px-3 py-2 text-sm">
         <span className="text-text-muted">O app calcula</span>
-        <span className="font-medium text-text">{formatarMoeda(saldoAtual)}</span>
+        <span className="num font-medium text-text">{formatarMoeda(saldoAtual)}</span>
       </p>
       <label htmlFor="saldo-novo" className="rotulo">
         Saldo disponível no banco
@@ -941,9 +946,11 @@ function ItemGasto({
           >
             {gasto.descricao}
           </span>
-          {gasto.origem === "banco" && gasto.nomeBanco && gasto.nomeBanco !== gasto.descricao && (
-            <span className="block truncate text-xs text-text-faint">🏦 {gasto.nomeBanco}</span>
-          )}
+          <span className="block truncate text-xs text-text-faint">
+            {gasto.origem === "banco"
+              ? `🏦 extrato${gasto.nomeBanco && gasto.nomeBanco !== gasto.descricao ? ` · ${gasto.nomeBanco}` : ""}`
+              : "✍ registrado por você"}
+          </span>
         </span>
         {noCredito && (
           <span className="shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-xs text-text-muted">
@@ -952,7 +959,7 @@ function ItemGasto({
           </span>
         )}
         <span
-          className={`shrink-0 text-sm font-medium ${
+          className={`num shrink-0 text-sm font-medium ${
             gasto.valor < 0 ? "text-positive" : bloqueado ? "text-text-faint" : "text-text"
           }`}
         >

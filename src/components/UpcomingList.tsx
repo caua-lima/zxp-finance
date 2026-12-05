@@ -55,7 +55,7 @@ export function UpcomingList({
             </div>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <span className="text-sm font-semibold text-gold">{formatarMoeda(e.amount)}</span>
+            <span className="num text-sm font-semibold text-gold">{formatarMoeda(e.amount)}</span>
             <Link
               href={HREF_POR_ORIGEM[e.source]}
               aria-label={`Ver ${e.description}`}

@@ -113,7 +113,7 @@ export default function PerfilPage() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* quem você é */}
         <fieldset className="rounded-2xl border border-line bg-surface p-4 space-y-3">
-          <legend className="px-2 text-xs font-medium text-text-muted">Quem você é</legend>
+          <legend className="px-2 text-xs font-semibold text-text-muted">Quem você é</legend>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -158,7 +158,7 @@ export default function PerfilPage() {
 
         {/* estudo */}
         <fieldset className="rounded-2xl border border-line bg-surface p-4 space-y-3">
-          <legend className="px-2 text-xs font-medium text-text-muted">Estudo</legend>
+          <legend className="px-2 text-xs font-semibold text-text-muted">Estudo</legend>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -199,7 +199,7 @@ export default function PerfilPage() {
 
         {/* trabalho e casa */}
         <fieldset className="rounded-2xl border border-line bg-surface p-4 space-y-3">
-          <legend className="px-2 text-xs font-medium text-text-muted">Trabalho e casa</legend>
+          <legend className="px-2 text-xs font-semibold text-text-muted">Trabalho e casa</legend>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -274,7 +274,7 @@ export default function PerfilPage() {
 
         {/* biografia */}
         <fieldset className="rounded-2xl border border-line bg-surface p-4 space-y-2">
-          <legend className="px-2 text-xs font-medium text-text-muted">Seu cenário</legend>
+          <legend className="px-2 text-xs font-semibold text-text-muted">Seu cenário</legend>
           <p className="text-xs text-text-faint">
             O contexto que os números sozinhos não contam — de onde você veio,
             o que está construindo, o que muda nos próximos meses.
@@ -296,11 +296,13 @@ export default function PerfilPage() {
         </button>
       </form>
 
-      <div className="mt-6">
-        <AcessoConta />
-      </div>
+      <h2 className="mt-10 mb-1 px-1 text-base">Conta e segurança</h2>
+      <p className="mb-3 px-1 text-xs text-text-faint">Como você entra no app.</p>
+      <AcessoConta />
 
-      <div className="mt-6">
+      <h2 className="mt-10 mb-1 px-1 text-base">Preferências e dados</h2>
+      <p className="mb-3 px-1 text-xs text-text-faint">Módulos, imposto padrão, início da contagem e exportação.</p>
+      <div>
         <ConfiguracoesConta />
       </div>
     </div>

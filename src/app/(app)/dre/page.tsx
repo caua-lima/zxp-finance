@@ -40,6 +40,7 @@ import { ErroBanner } from "@/components/ErroBanner";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { useToast } from "@/components/Toast";
 import { SkeletonLista } from "@/components/Skeleton";
+import { Recolhivel } from "@/components/Recolhivel";
 import { PageHeader } from "@/components/PageHeader";
 import { Botao } from "@/components/Botao";
 
@@ -313,20 +314,16 @@ export default function DrePage() {
         <SkeletonLista linhas={5} />
       ) : (
         <div className="space-y-5">
-          <div
-            className={`rounded-2xl border p-6 text-center ${
-              resultadoOperacionalLiquido >= 0
-                ? "border-brand/25 bg-positive-soft"
-                : "border-negative/40 bg-negative-soft"
-            }`}
-            title={`Receita operacional sem reembolso (− imposto de cada recebimento) − despesas variáveis − despesas recorrentes − parcelas e cartão`}
-          >
-            <p className="text-sm text-text-muted">Resultado operacional pessoal</p>
+          <section className="card-heroi p-6 md:p-7" aria-labelledby="dre-resultado">
+            <p id="dre-resultado" className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+              Resultado do mês
+            </p>
             <p
-              className={`text-3xl font-bold mt-1 ${
+              className={`num mt-2 text-[2.5rem] font-bold leading-none tracking-tight md:text-5xl ${
                 resultadoOperacionalLiquido >= 0 ? "text-positive" : "text-negative"
               }`}
             >
+              {resultadoOperacionalLiquido >= 0 ? "▲ " : "▼ "}
               {formatarMoeda(resultadoOperacionalLiquido)}
             </p>
             {variacao(resultadoOperacionalLiquido, resultadoOperacionalLiquidoAnterior) && (
@@ -335,10 +332,34 @@ export default function DrePage() {
               </p>
             )}
             {dre.atual.reembolsos > 0 && (
-              <p className="text-xs text-info mt-2">
+              <p className="num text-xs text-info mt-2">
                 + {formatarMoeda(dre.atual.reembolsos)} em reembolsos (fora do operacional)
               </p>
             )}
+            <p className="mt-3 text-xs leading-relaxed text-text-faint">
+              Receita sem reembolsos, menos o imposto de cada recebimento, menos despesas do dia a dia, contas,
+              assinaturas, parcelas e cartão.
+            </p>
+          </section>
+
+          {/* RESUMO — logo abaixo do resultado: de onde ele vem */}
+          <div className="rounded-2xl border border-line bg-surface p-4">
+            <h2 className="mb-3 text-base">
+              De onde vem esse resultado
+            </h2>
+            <div className="space-y-2 text-sm">
+              <LinhaResumo label="Receita líquida" valor={ganhos.totalLiquido} sinal="+" />
+              <LinhaResumo label="Contas fixas" valor={totalContas} sinal="-" />
+              <LinhaResumo label="Assinaturas" valor={totalAssinaturas} sinal="-" />
+              <LinhaResumo label="Parcelas e financiamentos" valor={totalParcelas} sinal="-" />
+              <LinhaResumo label="Fatura do cartão" valor={totalFaturas} sinal="-" />
+              <div className="border-t border-line pt-2 flex justify-between font-semibold">
+                <span>Resultado do mês</span>
+                <span className={resultadoOperacionalLiquido >= 0 ? "text-positive" : "text-negative"}>
+                  {formatarMoeda(resultadoOperacionalLiquido)}
+                </span>
+              </div>
+            </div>
           </div>
 
           {/* 3 CATEGORIAS DE DESPESA, COMPARADAS COM O MÊS ANTERIOR */}
@@ -383,7 +404,7 @@ export default function DrePage() {
               </p>
             ) : (
               <>
-                <p className="mt-1 text-2xl font-semibold text-gold">
+                <p className="num mt-1 text-2xl font-semibold text-gold">
                   {formatarMoeda(gastosDiarios.total)}
                 </p>
                 <p className="text-xs text-text-muted">
@@ -410,7 +431,7 @@ export default function DrePage() {
                           style={{ width: `${(c.total / gastosDiarios.total) * 100}%` }}
                         />
                       </div>
-                      <span className="w-28 shrink-0 text-right text-xs text-text-faint">
+                      <span className="num w-28 shrink-0 text-right text-xs text-text-faint">
                         {formatarMoeda(c.total)} · {formatPercent((c.total / gastosDiarios.total) * 100)}
                       </span>
                     </div>
@@ -428,7 +449,7 @@ export default function DrePage() {
                           · {d.quantidade} {d.quantidade === 1 ? "registro" : "registros"}
                         </span>
                       </span>
-                      <span className="font-medium text-text">{formatarMoeda(d.total)}</span>
+                      <span className="num font-medium text-text">{formatarMoeda(d.total)}</span>
                     </li>
                   ))}
                 </ul>
@@ -457,7 +478,7 @@ export default function DrePage() {
                         }}
                       />
                     </div>
-                    <span className="text-xs text-text-faint w-28 text-right shrink-0">
+                    <span className="num text-xs text-text-faint w-28 text-right shrink-0">
                       {formatarMoeda(g.total)} ·{" "}
                       {formatPercent(
                         totalDespesasEntries ? (g.total / totalDespesasEntries) * 100 : 0
@@ -481,7 +502,7 @@ export default function DrePage() {
                 {categoriasEmCrescimento.map((c) => (
                   <div key={c.categoryId} className="flex items-center justify-between text-sm">
                     <span className="text-text-muted capitalize">{c.categoryId}</span>
-                    <span className="text-gold font-medium">
+                    <span className="num text-gold font-medium">
                       {formatarMoeda(c.anterior)} → {formatarMoeda(c.atual)}
                       <span className="text-text-faint font-normal">
                         {" "}
@@ -506,7 +527,7 @@ export default function DrePage() {
                 {categoriasQueCairam.map((c) => (
                   <div key={c.categoria} className="flex items-center justify-between text-sm">
                     <span className="capitalize text-text-muted">{c.categoria}</span>
-                    <span className="font-medium text-positive">
+                    <span className="num font-medium text-positive">
                       −{formatarMoeda(c.economia)}
                       <span className="ml-1 font-normal text-text-faint">
                         ({formatarMoeda(c.anterior)} → {formatarMoeda(c.atual)})
@@ -596,10 +617,7 @@ export default function DrePage() {
 
           {/* SUA RENDA vs. MÉDIA NACIONAL */}
           {comparacaoRenda ? (
-            <div className="rounded-2xl border border-line bg-surface p-4">
-              <h2 className="text-sm font-medium text-text-muted mb-3">
-                Sua renda vs. a média nacional
-              </h2>
+            <Recolhivel titulo="Sua renda vs. a média nacional" resumo="referência externa">
 
               <div className="flex items-baseline justify-between gap-3 mb-1">
                 <span
@@ -630,7 +648,7 @@ export default function DrePage() {
               <div className="space-y-1.5 text-sm">
                 <div className="flex justify-between">
                   <span className="text-text-muted">Sua renda bruta do mês</span>
-                  <span className="font-medium">
+                  <span className="num font-medium">
                     {formatarMoeda(comparacaoRenda.rendaMensal)}
                   </span>
                 </div>
@@ -638,7 +656,7 @@ export default function DrePage() {
                   <span className="text-text-muted">
                     Média de quem está {comparacaoRenda.rotuloNivel}
                   </span>
-                  <span className="text-text-faint">
+                  <span className="num text-text-faint">
                     {formatarMoeda(comparacaoRenda.mediaDoNivel)}
                   </span>
                 </div>
@@ -658,7 +676,7 @@ export default function DrePage() {
                   <span className="text-text-muted">
                     Média nacional (todas as escolaridades)
                   </span>
-                  <span className="text-text-faint">
+                  <span className="num text-text-faint">
                     {formatarMoeda(comparacaoRenda.mediaNacional)} ·{" "}
                     {comparacaoRenda.percentualVsNacional >= 0 ? "+" : "−"}
                     {Math.abs(comparacaoRenda.percentualVsNacional).toFixed(0)}%
@@ -676,7 +694,7 @@ export default function DrePage() {
                 carreira, quem está começando tende a aparecer abaixo dela — isso
                 é esperado, não é um problema.
               </p>
-            </div>
+            </Recolhivel>
           ) : (
             <div className="rounded-2xl border border-dashed border-line px-4 py-5 text-center">
               <p className="text-sm text-text-faint mb-2">
@@ -800,25 +818,6 @@ export default function DrePage() {
             )}
           </Secao>
 
-          {/* RESUMO FINAL */}
-          <div className="rounded-2xl border border-line bg-surface p-4">
-            <h2 className="text-sm font-medium text-text-muted mb-3">
-              Resumo do DRE
-            </h2>
-            <div className="space-y-2 text-sm">
-              <LinhaResumo label="Receita líquida" valor={ganhos.totalLiquido} sinal="+" />
-              <LinhaResumo label="Contas fixas" valor={totalContas} sinal="-" />
-              <LinhaResumo label="Assinaturas" valor={totalAssinaturas} sinal="-" />
-              <LinhaResumo label="Parcelas e financiamentos" valor={totalParcelas} sinal="-" />
-              <LinhaResumo label="Fatura do cartão" valor={totalFaturas} sinal="-" />
-              <div className="border-t border-line pt-2 flex justify-between font-semibold">
-                <span>Resultado do mês</span>
-                <span className={resultadoOperacionalLiquido >= 0 ? "text-positive" : "text-negative"}>
-                  {formatarMoeda(resultadoOperacionalLiquido)}
-                </span>
-              </div>
-            </div>
-          </div>
         </div>
       )}
     </div>
@@ -842,7 +841,7 @@ function CardComparativo({
   return (
     <div className="rounded-2xl border border-line bg-surface p-4" title={tooltip}>
       <p className="text-xs text-text-faint">{titulo}</p>
-      <p className="text-lg font-semibold text-gold mt-1">{formatarMoeda(valor)}</p>
+      <p className="num text-lg font-semibold text-gold mt-1">{formatarMoeda(valor)}</p>
       <p className="text-xs text-text-faint mt-1">
         {(percentual * 100).toFixed(0)}% das despesas
         {delta !== null && (
@@ -869,15 +868,12 @@ function Secao({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="text-sm font-semibold">{titulo}</h2>
-        <span className={`text-sm font-semibold ${corTotal}`}>
-          {formatarMoeda(total)}
-        </span>
-      </div>
+    <Recolhivel
+      titulo={titulo}
+      resumo={<span className={`num text-sm font-semibold ${corTotal}`}>{formatarMoeda(total)}</span>}
+    >
       <div className="space-y-4">{children}</div>
-    </div>
+    </Recolhivel>
   );
 }
 
@@ -897,7 +893,7 @@ function SubGrupo({
           {titulo}
         </h3>
         {subtotal !== undefined && (
-          <span className="text-xs text-text-faint">
+          <span className="num text-xs text-text-faint">
             {formatarMoeda(subtotal)}
           </span>
         )}
@@ -932,7 +928,7 @@ function ItemLinha({
         <p className="truncate">{nome}</p>
         {nota && <p className="text-xs text-text-faint">{nota}</p>}
       </div>
-      <span className={`shrink-0 ml-3 ${cor}`}>{formatarMoeda(valor)}</span>
+      <span className={`num shrink-0 ml-3 ${cor}`}>{formatarMoeda(valor)}</span>
     </div>
   );
 }

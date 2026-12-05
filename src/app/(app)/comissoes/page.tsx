@@ -49,7 +49,7 @@ function ContadorCampo({
     <div className="flex items-center gap-2 rounded-xl border border-line bg-surface-2/40 py-2 pl-3 pr-2">
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-tight">{titulo}</p>
-        <p className="text-xs text-text-faint">{formatarMoeda(unitario)} cada</p>
+        <p className="num text-xs text-text-faint">{formatarMoeda(unitario)} cada</p>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <button
@@ -241,7 +241,7 @@ export default function ComissoesPage() {
 
         <div className="flex items-center justify-between rounded-xl bg-surface-2/60 px-3 py-2.5">
           <span className="text-sm text-text-muted">Comissão do dia</span>
-          <span className="text-lg font-bold text-positive">
+          <span className="num text-lg font-bold text-positive">
             {formatarMoeda(previaValor)}
           </span>
         </div>
@@ -319,7 +319,7 @@ export default function ComissoesPage() {
       <div className="rounded-2xl border border-brand/25 bg-surface-elevated p-4 mb-5 space-y-2">
         <div className="flex justify-between items-center">
           <span className="text-sm text-text-muted">Total de {formatarMes(mes)}</span>
-          <span className="text-xl font-bold text-positive">
+          <span className="num text-xl font-bold text-positive">
             {formatarMoeda(comissoes.totalMes)}
           </span>
         </div>
@@ -348,11 +348,11 @@ export default function ComissoesPage() {
                   <span className="text-xs text-text-muted">
                     Cai em {nomeMesPagamento}, líquido
                   </span>
-                  <span className="text-base font-semibold text-text">
+                  <span className="num text-base font-semibold text-text">
                     {formatarMoeda(prevista.liquido)}
                   </span>
                 </div>
-                <p className="mt-0.5 text-xs text-text-faint">
+                <p className="num mt-0.5 text-xs text-text-faint">
                   {formatarMoeda(prevista.bruto)} − {formatarMoeda(prevista.imposto)} de imposto
                   ({(taxaImpostoAtual() * 100).toFixed(1).replace(".0", "")}%). Já aparece como
                   entrada prevista no Início de {nomeMesPagamento}.
@@ -411,7 +411,7 @@ export default function ComissoesPage() {
                   {c.vendasAcelera} acelera
                 </p>
               </div>
-              <span className="shrink-0 text-sm font-medium text-positive">
+              <span className="num shrink-0 text-sm font-medium text-positive">
                 {formatarMoeda(c.valorTotal)}
               </span>
               <AcoesItem>

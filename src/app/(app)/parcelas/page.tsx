@@ -135,7 +135,7 @@ export default function ParcelasPage() {
           Parcelas ativas
         </p>
         <div className="mt-1 flex items-baseline justify-between gap-3">
-          <p className="text-3xl font-bold tracking-tight text-gold">
+          <p className="num text-3xl font-bold tracking-tight text-gold">
             {formatarMoeda(resumo.mensalSuaParte)}
             <span className="text-sm font-medium text-text-faint">/mês</span>
           </p>
@@ -147,15 +147,15 @@ export default function ParcelasPage() {
           <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line-soft pt-3 text-xs">
             <div>
               <p className="text-text-faint">No cartão</p>
-              <p className="font-medium">{formatarMoeda(resumo.mensalNoCartao)}/mês</p>
+              <p className="num font-medium">{formatarMoeda(resumo.mensalNoCartao)}/mês</p>
             </div>
             <div>
               <p className="text-text-faint">Fora do cartão</p>
-              <p className="font-medium">{formatarMoeda(resumo.mensalForaDoCartao)}/mês</p>
+              <p className="num font-medium">{formatarMoeda(resumo.mensalForaDoCartao)}/mês</p>
             </div>
             <div>
               <p className="text-text-faint">Falta pagar no total</p>
-              <p className="font-medium">{formatarMoeda(resumo.faltaPagar)}</p>
+              <p className="num font-medium">{formatarMoeda(resumo.faltaPagar)}</p>
             </div>
             <div>
               <p className="text-text-faint">Livre de parcelas em</p>
@@ -423,7 +423,7 @@ function GrupoParcelas({
           <span className="truncate">{titulo}</span>
         </h2>
         <span className="shrink-0 text-right text-xs text-text-muted">
-          <span className="font-semibold text-gold tabular-nums">{formatarMoeda(subtotal)}</span> em{" "}
+          <span className="num font-semibold text-gold tabular-nums">{formatarMoeda(subtotal)}</span> em{" "}
           {formatarMes(mes).split(" ")[0].toLowerCase()}
           <span className="block text-text-faint">
             {ativas.length} ativa{ativas.length === 1 ? "" : "s"}
@@ -739,7 +739,7 @@ function ItemParcela({
         </div>
         <div className="flex items-center gap-3">
           <span
-            className={`text-sm font-medium ${
+            className={`num text-sm font-medium ${
               parcela.naFatura ? "text-text-faint" : "text-gold"
             }`}
           >

@@ -1,5 +1,6 @@
 "use client";
 
+import { CenaViceCity } from "@/components/CenaViceCity";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { sendPasswordResetEmail } from "firebase/auth";
@@ -83,8 +84,9 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <div className="w-full max-w-sm">
+    <main className="relative flex flex-1 items-center justify-center overflow-hidden p-6">
+      <CenaViceCity className="fixed inset-x-0 bottom-0 -z-0 h-[32vh] w-full opacity-35" />
+      <div className="relative w-full max-w-sm">
         <div className="mb-8 flex justify-center">
           <Logo size="lg" />
         </div>

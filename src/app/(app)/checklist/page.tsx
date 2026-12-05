@@ -246,20 +246,20 @@ export default function ChecklistPage() {
             <div className="grid grid-cols-3 gap-3 mt-4 text-center">
               <div>
                 <p className="text-xs text-text-faint">Total do mês</p>
-                <p className="text-sm font-semibold mt-0.5">
+                <p className="num text-sm font-semibold mt-0.5">
                   {formatarMoeda(totalGeral)}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-text-faint">Já paguei</p>
-                <p className="text-sm font-semibold mt-0.5 text-positive">
+                <p className="num text-sm font-semibold mt-0.5 text-positive">
                   {formatarMoeda(totalPago)}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-text-faint">Ainda falta</p>
                 <p
-                  className={`text-sm font-semibold mt-0.5 ${
+                  className={`num text-sm font-semibold mt-0.5 ${
                     totalFalta === 0 ? "text-positive" : "text-gold"
                   }`}
                 >
@@ -354,7 +354,7 @@ export default function ChecklistPage() {
                               </div>
                             </div>
                             <span
-                              className={`shrink-0 text-sm font-medium ${
+                              className={`num shrink-0 text-sm font-medium ${
                                 pago ? "text-text-faint" : atrasada ? "text-negative" : "text-gold"
                               }`}
                             >

@@ -132,17 +132,27 @@ body::before {
   mask-image: linear-gradient(180deg, transparent, #000 70%);
 }
 
-h1, h2, h3 {
+/* Hierarquia: só o título da página é Oswald em caixa alta. Títulos de
+   seção ficam na fonte da interface, em caixa normal — senão todo
+   subtítulo grita igual e nada se destaca. */
+h1 {
   font-family: var(--font-heading), var(--font-sans), sans-serif;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: -0.02em;
 }
 
-/* Títulos pequenos (dentro de card) ganham um respiro: Oswald condensado
-   em caixa alta e corpo pequeno fica apertado demais com tracking negativo. */
 h2, h3 {
-  letter-spacing: 0.02em;
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+/* Título de destaque dentro de um bloco (ex.: herói), quando precisa da voz da marca. */
+.titulo-marca {
+  font-family: var(--font-heading), var(--font-sans), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
 }
 
 /* Valores, métricas e datas: monoespaçada com alinhamento tabular. */
@@ -210,10 +220,19 @@ h2, h3 {
   transform: translateY(0);
 }
 
-/* Cards comuns: borda rosa discreta no hover de quem é clicável. */
+/* Cards clicáveis: borda um pouco mais clara no hover (sem neon em tudo). */
 a.rounded-2xl.border-line:hover,
 button.rounded-2xl.border-line:hover {
-  border-color: var(--color-line-glow);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Entrada suave de conteúdo que aparece (respeita movimento reduzido abaixo). */
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.surgir {
+  animation: surgir 220ms ease-out both;
 }
 
 ::selection {

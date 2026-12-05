@@ -210,7 +210,7 @@ export default function ContasPage() {
 
       <div className="rounded-2xl border border-line bg-surface p-4 mb-5 flex justify-between items-center">
         <span className="text-sm text-text-muted">Total fixo mensal</span>
-        <span className="text-lg font-semibold text-gold">
+        <span className="num text-lg font-semibold text-gold">
           {formatarMoeda(total)}
         </span>
       </div>
@@ -267,7 +267,7 @@ function GrupoCategoria({
           <span>{iconeCategoria(categoria)}</span>
           {categoria}
         </h2>
-        <span className="text-xs text-text-faint">
+        <span className="num text-xs text-text-faint">
           {formatarMoeda(subtotal)}
         </span>
       </div>
@@ -407,7 +407,7 @@ function ItemConta({
             </span>
           )}
         </span>
-        <span className="shrink-0 text-sm font-medium text-gold">
+        <span className="num shrink-0 text-sm font-medium text-gold">
           {formatarMoeda(conta.valor)}
         </span>
       </label>

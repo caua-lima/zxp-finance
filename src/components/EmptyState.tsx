@@ -15,7 +15,11 @@ export function EmptyState({
   textoAcao?: string;
 }) {
   function focar() {
-    document.getElementById(alvoId)?.focus();
+    const alvo = document.getElementById(alvoId);
+    // o formulário pode estar dentro de uma seção recolhida: abre antes de focar
+    const recolhida = alvo?.closest("details");
+    if (recolhida && !recolhida.open) recolhida.open = true;
+    alvo?.focus();
   }
 
   return (
@@ -23,9 +27,9 @@ export function EmptyState({
       <p className="text-sm text-text-faint mb-2">{mensagem}</p>
       <button
         onClick={focar}
-        className="text-xs font-medium text-brand hover:text-brand-dark"
+        className="min-h-[44px] px-3 text-sm font-semibold text-brand hover:text-brand-dark"
       >
-        {textoAcao} ↑
+        {textoAcao}
       </button>
     </div>
   );
