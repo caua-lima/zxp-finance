@@ -10,6 +10,7 @@ import { useConfigApp } from "@/lib/useConfigApp";
 import { useAcesso } from "@/lib/useAcesso";
 import { AcessoBloqueado } from "@/components/AcessoBloqueado";
 import { FundoTropical } from "@/components/FundoTropical";
+import { SubnavOrganizar } from "@/components/SubnavOrganizar";
 
 export default function AppLayout({
   children,
@@ -54,6 +55,7 @@ export default function AppLayout({
               lista, erro ou carregamento da conta anterior (auditoria U06) */}
           <SemConexao />
           <div key={`${user.uid}:${versao}`} className={`mx-auto ${largo ? "max-w-5xl" : "max-w-3xl"}`}>
+            <SubnavOrganizar />
             {children}
           </div>
         </main>

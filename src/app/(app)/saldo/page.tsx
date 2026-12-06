@@ -372,7 +372,7 @@ export default function SaldoPage() {
 
   return (
     <div>
-      <PageHeader titulo="Saldo e qualidade de vida" />
+      <PageHeader titulo="Saldo e movimentações" descricao="Quanto tem na conta, anotar um gasto e o histórico do mês" />
       <ErroBanner mensagem={erro || voz.erro} />
 
       {loading ? (
@@ -438,7 +438,8 @@ export default function SaldoPage() {
       <BancoConectado />
 
       {/* registrar — a ação mais frequente, logo abaixo do número */}
-      <form onSubmit={handleSubmit} className="mb-4 rounded-2xl border border-line bg-surface p-3">
+      <h2 className="titulo-secao mb-2 mt-6 px-1">Anotar um gasto</h2>
+      <form onSubmit={handleSubmit} className="cartao mb-4 p-3 md:p-4">
         <label htmlFor="saldo-form-texto" className="rotulo px-1">
           Investi em mim
         </label>
@@ -500,8 +501,8 @@ export default function SaldoPage() {
       </form>
 
       {/* gastos do mês, por dia */}
-      <div className="mb-2 flex items-baseline justify-between px-1">
-        <h2 className="sobretitulo">
+      <div className="mb-2 mt-6 flex items-baseline justify-between px-1">
+        <h2 className="titulo-secao">
           Investido em você em {formatarMes(mes).split(" ")[0].toLowerCase()}
         </h2>
         <span className="num text-sm font-semibold text-gold">{formatarMoeda(totalDoMes)}</span>

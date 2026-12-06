@@ -13,6 +13,7 @@ import { usePerfil } from "@/lib/usePerfil";
 import { MoneyInput } from "@/components/MoneyInput";
 import { ErroBanner } from "@/components/ErroBanner";
 import { PageHeader } from "@/components/PageHeader";
+import { IndicePagina } from "@/components/IndicePagina";
 import { useToast } from "@/components/Toast";
 import { ConfiguracoesConta } from "@/components/ConfiguracoesConta";
 import { AcessoConta } from "@/components/AcessoConta";
@@ -109,11 +110,21 @@ export default function PerfilPage() {
         descricao="Seu cenário, módulos do app e seus dados"
       />
       <ErroBanner mensagem={erro} />
+      <IndicePagina
+        rotulo="Assuntos do perfil"
+        itens={[
+          { id: "perfil-sobre", titulo: "Sobre você" },
+          { id: "perfil-seguranca", titulo: "Conta e segurança" },
+          { id: "perfil-preferencias", titulo: "Preferências e dados" },
+        ]}
+      />
 
+      <h2 id="perfil-sobre" className="mb-1 scroll-mt-24 px-1 titulo-secao">Sobre você</h2>
+      <p className="mb-3 px-1 text-xs text-text-faint">Ajuda o consultor e os relatórios a falarem da sua realidade.</p>
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* quem você é */}
         <fieldset className="cartao space-y-3">
-          <legend className="px-2 text-xs font-semibold text-text-muted">Quem você é</legend>
+          <legend className="sobretitulo px-2">Quem você é</legend>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -158,7 +169,7 @@ export default function PerfilPage() {
 
         {/* estudo */}
         <fieldset className="cartao space-y-3">
-          <legend className="px-2 text-xs font-semibold text-text-muted">Estudo</legend>
+          <legend className="sobretitulo px-2">Estudo</legend>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -199,7 +210,7 @@ export default function PerfilPage() {
 
         {/* trabalho e casa */}
         <fieldset className="cartao space-y-3">
-          <legend className="px-2 text-xs font-semibold text-text-muted">Trabalho e casa</legend>
+          <legend className="sobretitulo px-2">Trabalho e casa</legend>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -274,7 +285,7 @@ export default function PerfilPage() {
 
         {/* biografia */}
         <fieldset className="cartao space-y-2">
-          <legend className="px-2 text-xs font-semibold text-text-muted">Seu cenário</legend>
+          <legend className="sobretitulo px-2">Seu cenário</legend>
           <p className="text-xs text-text-faint">
             O contexto que os números sozinhos não contam — de onde você veio,
             o que está construindo, o que muda nos próximos meses.
@@ -296,11 +307,11 @@ export default function PerfilPage() {
         </button>
       </form>
 
-      <h2 className="mt-10 mb-1 px-1 titulo-secao">Conta e segurança</h2>
+      <h2 id="perfil-seguranca" className="mt-10 mb-1 scroll-mt-24 px-1 titulo-secao">Conta e segurança</h2>
       <p className="mb-3 px-1 text-xs text-text-faint">Como você entra no app.</p>
       <AcessoConta />
 
-      <h2 className="mt-10 mb-1 px-1 titulo-secao">Preferências e dados</h2>
+      <h2 id="perfil-preferencias" className="mt-10 mb-1 scroll-mt-24 px-1 titulo-secao">Preferências e dados</h2>
       <p className="mb-3 px-1 text-xs text-text-faint">Módulos, imposto padrão, início da contagem e exportação.</p>
       <div>
         <ConfiguracoesConta />

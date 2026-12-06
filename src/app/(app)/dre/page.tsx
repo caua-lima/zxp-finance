@@ -42,6 +42,7 @@ import { useToast } from "@/components/Toast";
 import { SkeletonLista } from "@/components/Skeleton";
 import { Recolhivel } from "@/components/Recolhivel";
 import { PageHeader } from "@/components/PageHeader";
+import { IndicePagina } from "@/components/IndicePagina";
 import { Botao } from "@/components/Botao";
 
 function agruparPorChave<T>(itens: T[], chave: (item: T) => string) {
@@ -314,8 +315,17 @@ export default function DrePage() {
         <SkeletonLista linhas={5} />
       ) : (
         <div className="space-y-5">
-          <section className="card-heroi p-6 md:p-7" aria-labelledby="dre-resultado">
-            <p id="dre-resultado" className="text-xs font-semibold uppercase tracking-[0.14em] text-text-muted">
+          <IndicePagina
+            rotulo="Partes do relatório"
+            itens={[
+              { id: "dre-resultado", titulo: "Resultado" },
+              { id: "dre-origem", titulo: "De onde vem" },
+              { id: "dre-categorias", titulo: "Por categoria" },
+              { id: "dre-detalhe", titulo: "Detalhe por grupo" },
+            ]}
+          />
+          <section className="card-heroi scroll-mt-24 p-6 md:p-7" aria-labelledby="dre-resultado">
+            <p id="dre-resultado" className="sobretitulo scroll-mt-24">
               Resultado do mês
             </p>
             <p
@@ -346,7 +356,7 @@ export default function DrePage() {
 
           {/* RESUMO — logo abaixo do resultado: de onde ele vem */}
           <div className="cartao">
-            <h2 className="mb-3 titulo-secao">
+            <h2 id="dre-origem" className="mb-3 titulo-secao scroll-mt-24">
               De onde vem esse resultado
             </h2>
             <div className="space-y-2 text-sm">
@@ -461,7 +471,7 @@ export default function DrePage() {
 
           {despesasPorCategoria.length > 0 && (
             <div className="cartao">
-              <h2 className="sobretitulo mb-3">
+              <h2 id="dre-categorias" className="sobretitulo mb-3 scroll-mt-24">
                 Despesas por categoria
               </h2>
               <div className="space-y-2">
@@ -571,6 +581,9 @@ export default function DrePage() {
             </div>
           )}
 
+          <h2 id="dre-detalhe" className="titulo-secao mt-8 scroll-mt-24 px-1">
+            Detalhe por grupo
+          </h2>
           {/* RECEITAS */}
           <Secao titulo="Receitas" total={ganhos.total} corTotal="text-positive">
             <SubGrupo titulo="Recorrentes">

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
+import { IndicePagina } from "@/components/IndicePagina";
 import { ErroBanner } from "@/components/ErroBanner";
 import { Botao } from "@/components/Botao";
 import { SkeletonLista } from "@/components/Skeleton";
@@ -66,11 +67,19 @@ export default function NotificacoesPage() {
     <div className="space-y-5">
       <PageHeader titulo="Notificações" descricao="Seus avisos, este aparelho e o que você quer receber" />
       <ErroBanner mensagem={central.erro || preferencias.erro || push.erro} />
+      <IndicePagina
+        rotulo="Assuntos das notificações"
+        itens={[
+          { id: "central-titulo", titulo: "Avisos" },
+          { id: "aparelho-titulo", titulo: "Este aparelho" },
+          { id: "prefs-titulo", titulo: "O que você quer receber" },
+        ]}
+      />
 
       {/* central */}
       <section aria-labelledby="central-titulo">
         <div className="mb-2 flex items-center justify-between px-1">
-          <h2 id="central-titulo" className="titulo-secao">
+          <h2 id="central-titulo" className="titulo-secao scroll-mt-24">
             Avisos {central.naoLidas > 0 && `· ${central.naoLidas} não lido${central.naoLidas === 1 ? "" : "s"}`}
           </h2>
           {central.naoLidas > 0 && (
@@ -123,7 +132,7 @@ export default function NotificacoesPage() {
 
       {/* este aparelho */}
       <section className="cartao" aria-labelledby="aparelho-titulo">
-        <h2 id="aparelho-titulo" className="titulo-secao">
+        <h2 id="aparelho-titulo" className="titulo-secao scroll-mt-24">
           Este aparelho
         </h2>
         <p
@@ -169,7 +178,7 @@ export default function NotificacoesPage() {
 
       {/* preferências */}
       <section className="cartao" aria-labelledby="prefs-titulo">
-        <h2 id="prefs-titulo" className="titulo-secao">
+        <h2 id="prefs-titulo" className="titulo-secao scroll-mt-24">
           O que você quer receber
         </h2>
         <ul className="mt-2 divide-y divide-line-soft">

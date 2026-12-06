@@ -35,25 +35,72 @@ interface ItemNav {
   descricao?: string;
 }
 
-type Secao = { titulo: string; itens: (ItemNav & { so?: "comissoes" | "admin" })[] };
+type Secao = {
+  titulo: string;
+  /** Grupo que pode recolher na sidebar (os principais ficam sempre abertos). */
+  recolhivel?: boolean;
+  itens: (ItemNav & { so?: "comissoes" | "admin" })[];
+};
+
+/** As 4 tarefas do dia a dia: mesma ordem em toda conta, no celular e no desktop. */
+export const PRINCIPAIS: ItemNav[] = [
+  { href: "/", label: "Início", Icon: IconResumo, descricao: "Na conta agora, o que vai entrar, o que falta pagar" },
+  {
+    href: "/saldo",
+    label: "Movimentações",
+    labelCurto: "Movimentar",
+    Icon: IconSaldo,
+    descricao: "Saldo do banco, anotar um gasto e o histórico do dia",
+  },
+  { href: "/checklist", label: "A pagar", Icon: IconChecklist, descricao: "O que vence no mês e o que já foi pago" },
+  {
+    href: "/caixinhas",
+    label: "Metas e caixinhas",
+    labelCurto: "Metas",
+    Icon: IconCaixinha,
+    descricao: "Dinheiro guardado e o quanto falta pra meta",
+  },
+];
 
 /**
- * Menu completo (auditoria U04). Comissões só aparece com o módulo ligado
- * (quem trabalha com venda) e Acesso só pra admin da plataforma — esconder
- * não é a proteção (a rota no servidor é), mas cliente comum não precisa
- * ver administração.
+ * Páginas de organização (cadastros do mês). Também alimentam a
+ * subnavegação que aparece no topo de cada uma delas.
+ */
+export const ORGANIZAR: (ItemNav & { so?: "comissoes" })[] = [
+  { href: "/ganhos", label: "Ganhos", Icon: IconGanhos, descricao: "Salário e entradas do mês" },
+  { href: "/contas", label: "Contas", Icon: IconContas, descricao: "Fixas e avulsas" },
+  { href: "/parcelas", label: "Parcelas", Icon: IconParcelas, descricao: "Compras parceladas e financiamentos" },
+  { href: "/assinaturas", label: "Assinaturas", Icon: IconAssinaturas, descricao: "Serviços que renovam sozinhos" },
+  { href: "/fatura", label: "Cartões", Icon: IconFatura, descricao: "Fatura, fechamento e vencimento" },
+  {
+    href: "/comissoes",
+    label: "Comissões",
+    Icon: IconComissoes,
+    descricao: "Lançar reuniões e vendas do dia",
+    so: "comissoes",
+  },
+];
+
+/**
+ * Menu por tarefa (auditoria U04): o dia a dia primeiro, depois organizar,
+ * analisar e a conta. Comissões só aparece com o módulo ligado e Acesso só
+ * pra admin da plataforma — esconder não é a proteção (a rota no servidor
+ * é), mas cliente comum não precisa ver administração. Notificações ficam
+ * no sino, sempre visível no topo.
  */
 const SECOES: Secao[] = [
+  { titulo: "Dia a dia", itens: PRINCIPAIS },
+  { titulo: "Organizar", recolhivel: true, itens: ORGANIZAR },
   {
-    titulo: "Visão geral",
+    titulo: "Analisar",
+    recolhivel: true,
     itens: [
-      { href: "/", label: "Início", Icon: IconResumo, descricao: "Na conta agora, o que vai entrar, o que falta pagar" },
       {
         href: "/dre",
         label: "Relatório mensal",
         labelCurto: "Relatório",
         Icon: IconDre,
-        descricao: "Pra onde foi o dinheiro no mês",
+        descricao: "Resultado do mês e pra onde foi o dinheiro",
       },
       {
         href: "/consultor",
@@ -64,70 +111,36 @@ const SECOES: Secao[] = [
     ],
   },
   {
-    titulo: "Dia a dia",
+    titulo: "Conta",
     itens: [
-      {
-        href: "/saldo",
-        label: "Saldo e qualidade de vida",
-        labelCurto: "Vida",
-        Icon: IconSaldo,
-        descricao: "Seu saldo, a frase do dia e o que você investiu em você",
-      },
-      {
-        href: "/checklist",
-        label: "A pagar",
-        Icon: IconChecklist,
-        descricao: "O que vence no mês e o que já foi pago",
-      },
-      {
-        href: "/comissoes",
-        label: "Comissões",
-        Icon: IconComissoes,
-        descricao: "Lançar reuniões e vendas do dia",
-        so: "comissoes",
-      },
-      {
-        href: "/caixinhas",
-        label: "Metas e caixinhas",
-        labelCurto: "Metas",
-        Icon: IconCaixinha,
-        descricao: "Dinheiro guardado e o quanto falta pra meta",
-      },
+      { href: "/perfil", label: "Perfil e preferências", labelCurto: "Perfil", Icon: IconPerfil, descricao: "Seus dados, senha, módulos e exportar" },
     ],
   },
   {
-    titulo: "Cadastros",
-    itens: [
-      { href: "/ganhos", label: "Ganhos", Icon: IconGanhos, descricao: "Salário e entradas do mês" },
-      { href: "/contas", label: "Contas", Icon: IconContas, descricao: "Fixas e avulsas" },
-      { href: "/parcelas", label: "Parcelas", Icon: IconParcelas, descricao: "Quanto de parcela você tem ativa" },
-      { href: "/assinaturas", label: "Assinaturas", Icon: IconAssinaturas, descricao: "Serviços recorrentes" },
-      { href: "/fatura", label: "Cartões", Icon: IconFatura, descricao: "Fatura, fechamento e vencimento de cada cartão" },
-    ],
-  },
-  {
-    titulo: "Sua conta",
-    itens: [
-      { href: "/notificacoes", label: "Notificações", Icon: IconSino, descricao: "Avisos, este aparelho e preferências" },
-      { href: "/perfil", label: "Perfil e módulos", labelCurto: "Perfil", Icon: IconPerfil, descricao: "Seu cenário, módulos e exportar dados" },
-      { href: "/acesso", label: "Acesso", Icon: IconAcesso, descricao: "Logins da plataforma", so: "admin" },
-    ],
+    titulo: "Administração",
+    itens: [{ href: "/acesso", label: "Acesso", Icon: IconAcesso, descricao: "Logins da plataforma", so: "admin" }],
   },
 ];
 
-/**
- * Barra de baixo do celular: Início, Vida, A pagar e — pra quem usa
- * comissão — Comissões; pra quem não usa, Metas. O resto fica em "Mais".
- */
-function tabsMobile(comissoes: boolean): ItemNav[] {
-  return [
-    { href: "/", label: "Início", Icon: IconResumo },
-    { href: "/saldo", label: "Vida", Icon: IconSaldo },
-    { href: "/checklist", label: "A pagar", Icon: IconChecklist },
-    comissoes
-      ? { href: "/comissoes", label: "Comissões", Icon: IconComissoes }
-      : { href: "/caixinhas", label: "Metas", Icon: IconCaixinha },
-  ];
+/** Sino com o número de avisos não lidos: o caminho de 1 toque pras notificações. */
+function Sino({ naoLidas, ativo }: { naoLidas: number; ativo: boolean }) {
+  return (
+    <Link
+      href="/notificacoes"
+      aria-label={naoLidas > 0 ? `Notificações: ${naoLidas} não lida(s)` : "Notificações"}
+      aria-current={ativo ? "page" : undefined}
+      className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
+        ativo ? "bg-brand/15 text-text" : "text-text-muted hover:bg-white/[0.05] hover:text-text active:bg-white/[0.08]"
+      }`}
+    >
+      <IconSino width={20} height={20} />
+      {naoLidas > 0 && (
+        <span className="absolute right-1 top-1 min-w-[18px] rounded-full bg-brand px-1 text-center text-[11px] font-bold leading-[18px] text-on-brand">
+          {naoLidas > 9 ? "9+" : naoLidas}
+        </span>
+      )}
+    </Link>
+  );
 }
 
 export function Nav() {
@@ -172,44 +185,88 @@ export function Nav() {
       (i) => (i.so !== "comissoes" || modulos.comissoes) && (i.so !== "admin" || admin)
     ),
   }));
-  const TABS_MOBILE = tabsMobile(modulos.comissoes);
-  const emTabPrincipal = TABS_MOBILE.some((t) => t.href === pathname);
+  // barra de baixo: sempre as mesmas 4 + Mais, com ou sem módulo ligado
+  const emTabPrincipal = PRINCIPAIS.some((t) => t.href === pathname);
+  const [recolhidos, setRecolhidos] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const salvo = JSON.parse(localStorage.getItem("nav-recolhidos") ?? "[]");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- lê preferência local depois de montar (sem SSR)
+      if (Array.isArray(salvo)) setRecolhidos(salvo.filter((x) => typeof x === "string"));
+    } catch {
+      /* preferência corrompida: tudo aberto */
+    }
+  }, []);
+  function alternarGrupo(titulo: string) {
+    setRecolhidos((atual) => {
+      const novo = atual.includes(titulo) ? atual.filter((t) => t !== titulo) : [...atual, titulo];
+      try {
+        localStorage.setItem("nav-recolhidos", JSON.stringify(novo));
+      } catch {
+        /* sem armazenamento: só nesta visita */
+      }
+      return novo;
+    });
+  }
 
   return (
     <>
       {/* Sidebar — desktop */}
       <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-[248px] md:shrink-0 md:flex-col md:border-r md:border-line md:bg-sidebar md:backdrop-blur-xl md:px-3 md:py-5">
-        <div className="px-2 mb-6">
+        <div className="mb-5 flex items-center justify-between gap-2 pl-2">
           <Logo />
+          <Sino naoLidas={naoLidas} ativo={pathname === "/notificacoes"} />
         </div>
-        <nav className="flex flex-col gap-4 overflow-y-auto">
-          {secoes.map((secao) => (
-            <div key={secao.titulo}>
-              <p className="sobretitulo px-3 mb-1.5 text-text-faint">
-                {secao.titulo}
-              </p>
-              <div className="flex flex-col gap-0.5">
-                {secao.itens.map(({ href, label, Icon }) => {
-                  const ativo = pathname === href;
-                  return (
-                    <Link
-                      key={href}
-                      href={href}
-                      aria-current={ativo ? "page" : undefined}
-                      className={`flex min-h-[40px] items-center gap-3 rounded-xl border-l-[3px] px-2.5 py-2 text-sm font-medium transition-colors ${
-                        ativo
-                          ? "border-brand bg-brand/10 text-text [&>svg]:text-brand"
-                          : "border-transparent text-text-muted hover:bg-white/[0.04] hover:text-text"
-                      }`}
-                    >
-                      <Icon />
-                      {label}
-                    </Link>
-                  );
-                })}
+        <nav aria-label="Menu principal" className="-mx-1 flex flex-col gap-3 overflow-y-auto px-1">
+          {secoes.filter((secao) => secao.itens.length > 0).map((secao) => {
+            const temAtivo = secao.itens.some((i) => i.href === pathname);
+            // grupo com a página atual nunca fica recolhido
+            const aberto = !secao.recolhivel || temAtivo || !recolhidos.includes(secao.titulo);
+            const idLista = `nav-grupo-${secao.titulo}`;
+            return (
+              <div key={secao.titulo}>
+                {secao.recolhivel ? (
+                  <button
+                    type="button"
+                    onClick={() => alternarGrupo(secao.titulo)}
+                    aria-expanded={aberto}
+                    aria-controls={idLista}
+                    disabled={temAtivo}
+                    className="sobretitulo mb-1 flex min-h-[28px] w-full items-center justify-between rounded-lg px-3 text-text-faint hover:text-text-muted disabled:cursor-default disabled:hover:text-text-faint"
+                  >
+                    {secao.titulo}
+                    <span aria-hidden="true" className={`text-[10px] transition-transform ${aberto ? "" : "-rotate-90"}`}>
+                      ▾
+                    </span>
+                  </button>
+                ) : (
+                  <p className="sobretitulo mb-1 flex min-h-[28px] items-center px-3 text-text-faint">{secao.titulo}</p>
+                )}
+                {aberto && (
+                  <div id={idLista} className="flex flex-col gap-0.5">
+                    {secao.itens.map(({ href, label, Icon }) => {
+                      const ativo = pathname === href;
+                      return (
+                        <Link
+                          key={href}
+                          href={href}
+                          aria-current={ativo ? "page" : undefined}
+                          className={`flex min-h-[38px] items-center gap-3 rounded-xl border-l-[3px] px-2.5 py-1.5 text-sm font-medium transition-colors ${
+                            ativo
+                              ? "border-brand bg-brand/10 text-text [&>svg]:text-brand"
+                              : "border-transparent text-text-muted hover:bg-white/[0.04] hover:text-text"
+                          }`}
+                        >
+                          <Icon />
+                          {label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
         <button
           onClick={handleLogout}
@@ -223,18 +280,7 @@ export function Nav() {
       {/* Header — mobile */}
       <header className="md:hidden sticky top-0 z-20 flex items-center justify-between border-b border-line bg-sidebar/95 px-4 py-2 backdrop-blur">
         <Logo />
-        <Link
-          href="/notificacoes"
-          aria-label={naoLidas > 0 ? `Notificações: ${naoLidas} não lida(s)` : "Notificações"}
-          className="relative flex h-11 w-11 items-center justify-center rounded-xl text-text-muted active:bg-surface"
-        >
-          <IconSino width={20} height={20} />
-          {naoLidas > 0 && (
-            <span className="absolute right-1.5 top-1.5 min-w-[18px] rounded-full bg-brand px-1 text-center text-xs font-bold leading-[18px] text-on-brand">
-              {naoLidas > 9 ? "9+" : naoLidas}
-            </span>
-          )}
-        </Link>
+        <Sino naoLidas={naoLidas} ativo={pathname === "/notificacoes"} />
       </header>
 
       {/* Menu "Mais" — mobile */}
@@ -248,11 +294,11 @@ export function Nav() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Mais seções"
+            aria-labelledby="mais-titulo"
             className="relative max-h-[80vh] overflow-y-auto rounded-t-3xl border-t border-line-glow bg-[#120622]/95 backdrop-blur-xl pb-[calc(env(safe-area-inset-bottom)+1rem)] shadow-2xl"
           >
             <div className="sticky top-0 flex items-center justify-between border-b border-line-soft bg-[#120622]/95 px-5 pb-3 pt-4">
-              <span className="titulo-secao">Todas as seções</span>
+              <span id="mais-titulo" className="titulo-secao">Mais</span>
               <button
                 ref={botaoFechar}
                 onClick={() => setMenuAberto(false)}
@@ -262,8 +308,8 @@ export function Nav() {
               </button>
             </div>
 
-            <nav className="px-3 py-2">
-              {secoes.map((secao) => (
+            <nav aria-label="Mais seções" className="px-3 py-2">
+              {secoes.filter((secao) => secao.titulo !== "Dia a dia" && secao.itens.length > 0).map((secao) => (
                 <div key={secao.titulo} className="mb-3">
                   <p className="sobretitulo px-2 pb-1.5 pt-2 text-text-faint">
                     {secao.titulo}
@@ -277,7 +323,7 @@ export function Nav() {
                           href={href}
                           onClick={() => setMenuAberto(false)}
                           aria-current={ativo ? "page" : undefined}
-                          className={`flex min-h-[56px] items-center gap-3 rounded-xl px-2 py-2 transition-colors ${
+                          className={`flex min-h-[52px] items-center gap-3 rounded-xl px-2 py-1.5 transition-colors ${
                             ativo ? "bg-brand/10" : "active:bg-white/[0.05]"
                           }`}
                         >
@@ -324,14 +370,13 @@ export function Nav() {
       )}
 
       {/* Tab bar — mobile */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-line bg-sidebar/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
-        {TABS_MOBILE.map(({ href, label, Icon }) => {
+      <nav aria-label="Navegação principal" className="md:hidden fixed bottom-0 left-0 right-0 z-30 grid grid-cols-5 border-t border-line bg-sidebar/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+        {PRINCIPAIS.map(({ href, label, labelCurto, Icon }) => {
           const ativo = pathname === href;
           return (
             <Link
               key={href}
               href={href}
-              aria-label={label}
               aria-current={ativo ? "page" : undefined}
               className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition-colors ${
                 ativo ? "text-brand" : "text-text-muted active:text-text"
@@ -344,7 +389,7 @@ export function Nav() {
               >
                 <Icon width={20} height={20} />
               </span>
-              <span className="truncate max-w-full">{label}</span>
+              <span className="truncate max-w-full">{labelCurto ?? label}</span>
             </Link>
           );
         })}
@@ -352,7 +397,7 @@ export function Nav() {
           ref={botaoMais}
           onClick={() => setMenuAberto(true)}
           aria-expanded={menuAberto}
-          aria-label="Abrir todas as seções"
+          aria-label="Mais seções"
           className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition-colors ${
             menuAberto || !emTabPrincipal ? "text-brand" : "text-text-muted active:text-text"
           }`}
