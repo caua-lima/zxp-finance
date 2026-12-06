@@ -378,7 +378,7 @@ export function Nav() {
               key={href}
               href={href}
               aria-current={ativo ? "page" : undefined}
-              className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition-colors ${
+              className={`flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-semibold tracking-tight transition-colors ${
                 ativo ? "text-brand" : "text-text-muted active:text-text"
               }`}
             >
@@ -398,7 +398,7 @@ export function Nav() {
           onClick={() => setMenuAberto(true)}
           aria-expanded={menuAberto}
           aria-label="Mais seções"
-          className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition-colors ${
+          className={`flex min-h-[58px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-semibold tracking-tight transition-colors ${
             menuAberto || !emTabPrincipal ? "text-brand" : "text-text-muted active:text-text"
           }`}
         >
