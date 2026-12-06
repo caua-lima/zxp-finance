@@ -621,7 +621,8 @@ export function planejarSincronizacao(e: EstadoApp, banco: DadosBanco): Plano {
       escritas.push({
         caminho: `caixinhas/${id}`,
         dados: {
-          saldo: Math.round((atual.saldo + r.delta) * 100) / 100, sincronizadoEm: ref, porGasto: 0,
+          // reserva nunca fica negativa: retirada maior que o somado = guardado antes do histórico
+          saldo: Math.max(0, Math.round((atual.saldo + r.delta) * 100) / 100), sincronizadoEm: ref, porGasto: 0,
           origem: "banco", reserva: r.nome,
         },
         campos: ["saldo", "sincronizadoEm", "porGasto", "origem", "reserva"],

@@ -19,6 +19,7 @@ import { ConfirmModal } from "@/components/ConfirmModal";
 import { SkeletonLista } from "@/components/Skeleton";
 import { useToast } from "@/components/Toast";
 import { PageHeader } from "@/components/PageHeader";
+import { BotaoSincronizar } from "@/components/BancoConectado";
 import { CenaViceCity } from "@/components/CenaViceCity";
 import { Botao } from "@/components/Botao";
 import { BotaoIcone, AcoesItem } from "@/components/BotaoIcone";
@@ -83,6 +84,7 @@ export default function CaixinhasPage() {
       <PageHeader
         titulo="Metas e caixinhas"
         descricao="Seus cofrinhos crescendo a cada vez que você investe em você"
+        acao={<BotaoSincronizar />}
       />
       <ErroBanner mensagem={erro} />
 
@@ -370,10 +372,12 @@ function ItemCaixinha({
           </p>
           <p className="mt-0.5 text-xs text-text-faint">
             {caixinha.origem === "banco"
-              ? caixinha.atualizadoEm
-                ? `🏦 reserva do banco · atualiza sozinha${caixinha.rendimento ? ` · já rendeu ${formatarMoeda(caixinha.rendimento)}` : ""}`
+              ? caixinha.idExterno
+                ? `🏦 investimento do banco · atualiza sozinho${caixinha.rendimento ? ` · já rendeu ${formatarMoeda(caixinha.rendimento)}` : ""}`
+                : caixinha.atualizadoEm
+                ? `🏦 reserva do banco · valor corrigido por você em ${new Date(caixinha.atualizadoEm).toLocaleDateString("pt-BR")}; depois disso, guardar e retirar entram sozinhos. O rendimento de dentro da reserva não vem do banco: se não bater, corrija de novo em editar`
                 : caixinha.reconstruidaEm
-                  ? "🏦 reserva do banco · somada pelos movimentos dos últimos 12 meses · atualiza sozinha"
+                  ? "🏦 reserva do banco · somada pelos movimentos dos últimos 12 meses (sem o rendimento de dentro dela, que o banco não informa) · se não bater com o banco, corrija em editar"
                   : "🏦 reserva do banco · confira o valor no app do banco e corrija uma vez"
               : pctCdi > 0
                 ? `rende ${pctCdi}% do CDI`

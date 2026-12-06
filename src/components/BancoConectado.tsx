@@ -43,13 +43,12 @@ function resumoEmTexto(s: StatusBanco): string {
  * o que entrou na última sincronização e o botão de sincronizar. Pra quem
  * não tem banco conectado, não aparece.
  */
-export function BancoConectado() {
+/** Estado do banco conectado e a ação de sincronizar, compartilhados entre telas. */
+export function useBanco() {
   const { user } = useAuth();
   const toast = useToast();
   const [disponivel, setDisponivel] = useState(false);
   const [conectado, setConectado] = useState(false);
-  const [tokenConexao, setTokenConexao] = useState<string | null>(null);
-  const [conectando, setConectando] = useState(false);
   const [status, setStatus] = useState<StatusBanco | null>(null);
   const [sincronizando, setSincronizando] = useState(false);
 
@@ -88,6 +87,57 @@ export function BancoConectado() {
       ativo = false;
     };
   }, [user]);
+
+  async function sincronizar() {
+    setSincronizando(true);
+    try {
+      const r = await chamar("POST");
+      if (!r?.status) toast.erro("Não consegui falar com o banco agora.");
+      else if (r.status.erro) toast.erro(r.status.erro);
+      else if (r.aguarde) toast.sucesso("Acabou de sincronizar. Tente de novo em um minuto.");
+      else {
+        const texto = resumoEmTexto(r.status);
+        const prox = proximaLeitura(r.status.bancoLidoEm);
+        toast.sucesso(
+          texto === "nada novo" && prox
+            ? `Nada novo ainda: o banco manda dados 1x por dia, a próxima leitura é por volta das ${hora(prox)}.`
+            : `Banco sincronizado: ${texto}.`
+        );
+      }
+    } catch {
+      toast.erro("Não consegui falar com o banco agora.");
+    } finally {
+      setSincronizando(false);
+    }
+  }
+
+  return { disponivel, conectado, status, sincronizando, chamar, sincronizar };
+}
+
+/** Botão compacto de sincronizar, pra telas que mostram dados do banco (ex.: caixinhas). */
+export function BotaoSincronizar() {
+  const { disponivel, conectado, status, sincronizando, sincronizar } = useBanco();
+  if (!disponivel || !conectado) return null;
+  return (
+    <button
+      type="button"
+      onClick={sincronizar}
+      disabled={sincronizando}
+      title={status?.bancoLidoEm ? `Banco lido em ${quando(status.bancoLidoEm)}` : undefined}
+      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/14 bg-white/[0.04] px-3 text-xs font-semibold text-text hover:border-brand/55 hover:bg-white/[0.07] disabled:opacity-50"
+    >
+      <span aria-hidden="true" className={sincronizando ? "animate-spin" : ""}>↻</span>
+      {sincronizando ? "Sincronizando..." : "Sincronizar"}
+    </button>
+  );
+}
+
+export function BancoConectado() {
+  const { user } = useAuth();
+  const toast = useToast();
+  const { disponivel, conectado, status, sincronizando, chamar, sincronizar } = useBanco();
+  const [tokenConexao, setTokenConexao] = useState<string | null>(null);
+  const [conectando, setConectando] = useState(false);
 
   if (!disponivel) return null;
 
@@ -158,29 +208,6 @@ export function BancoConectado() {
         {widget}
       </div>
     );
-  }
-
-  async function sincronizar() {
-    setSincronizando(true);
-    try {
-      const r = await chamar("POST");
-      if (!r?.status) toast.erro("Não consegui falar com o banco agora.");
-      else if (r.status.erro) toast.erro(r.status.erro);
-      else if (r.aguarde) toast.sucesso("Acabou de sincronizar. Tente de novo em um minuto.");
-      else {
-        const texto = resumoEmTexto(r.status);
-        const prox = proximaLeitura(r.status.bancoLidoEm);
-        toast.sucesso(
-          texto === "nada novo" && prox
-            ? `Nada novo ainda: o banco manda dados 1x por dia, a próxima leitura é por volta das ${hora(prox)}.`
-            : `Banco sincronizado: ${texto}.`
-        );
-      }
-    } catch {
-      toast.erro("Não consegui falar com o banco agora.");
-    } finally {
-      setSincronizando(false);
-    }
   }
 
   const problema = status?.itens.find((i) => i.status === "LOGIN_ERROR" || i.status === "OUTDATED");

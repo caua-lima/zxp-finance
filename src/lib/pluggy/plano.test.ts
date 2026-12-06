@@ -411,6 +411,13 @@ describe("caixinhas do Mercado Pago pelo histórico de 12 meses", async () => {
     const p = planejarSincronizacao(vazio(), banco([tx("n2", -30, "2026-11-08", "Dinheiro reservado Viagens")]));
     assert.equal(caixa(p, "Viagens")?.saldo, 30);
   });
+
+  test("retirada maior que o somado não deixa a reserva negativa", () => {
+    const id = idCaixinhaDaReserva("Viagens");
+    const zerada = { id, nome: "Viagens", saldo: 0, porGasto: 0, ativa: true, depositos: 0, criadoEm: 1, atualizadoEm: 0, reconstruidaEm: 1, origem: "banco" as const };
+    const p = planejarSincronizacao(vazio({ caixinhas: [zerada] }), banco([tx("n3", 7.3, "2026-11-08", "Dinheiro retirado Viagens")]));
+    assert.equal((escrita(p, `caixinhas/${id}`)[0].dados as { saldo: number }).saldo, 0);
+  });
 });
 
 describe("maquininha (instituição de pagamento)", async () => {
